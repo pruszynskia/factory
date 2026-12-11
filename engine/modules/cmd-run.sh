@@ -4,7 +4,7 @@ run_save(){ jq -n --arg o "$only" --arg m "$maxarg" --arg d "$day" --arg c "$cou
 # The saved run (run.json) is the run intent. It is removed only when the queue is empty, on `stop`, and for --issue runs; a quota pause,
 # PAUSE flag, the daily ticket cap or a two-stuck stop keep it, so the 15-minute tick restarts the run once the cause is gone.
 cmd_run(){
-  local only="" maxarg="" resume=0 count=0 stuck=0 n rc f day end=cap max
+  local only="" maxarg="" resume=0 count=0 built=0 stuck=0 n rc f day end=cap max
   while [ $# -gt 0 ]; do case "$1" in --issue) only="$2"; shift;; --max) maxarg="$2"; shift;; --resume-run) resume=1;; esac; shift; done
   acquire_lock || { log "already running"; return 0; }
   trap release_lock EXIT
@@ -29,6 +29,7 @@ cmd_run(){
     [ -f "$f" ] || continue; n="$(basename "$f" .json)"
     [ "$(tget "$n" status)" = active ] || continue
     do_ticket "$n"; rc=$?; [ $rc -eq 20 ] && return 0
+    [ $rc -eq 0 ] && built=$((built+1))
   done
   while :; do
     [ "$(date +%F)" = "$day" ] || { day="$(date +%F)"; count=0; run_save; }
@@ -54,6 +55,7 @@ cmd_run(){
     do_ticket "$n"; rc=$?
     [ $rc -eq 20 ] && return 0
     count=$((count+1)); run_save
+    [ $rc -eq 0 ] && built=$((built+1))
     if [ $rc -eq 30 ]; then stuck=$((stuck+1)); elif [ $rc -ne 45 ]; then stuck=0; fi   # 45 = parked behind a blocker: neither stuck nor progress
     if [ "$stuck" -eq 2 ]; then heal_env && digest_note healed "two tickets in a row got stuck: environment checked and healed, the run goes on" || log "two tickets in a row got stuck and the environment is not healthy"; fi
     [ "$stuck" -ge 3 ] && { auto_pause env "three tickets in a row got stuck"; end=stuck; break; }
@@ -64,7 +66,7 @@ cmd_run(){
     log "queue empty, but a PR waits for a CI retry: the run stays saved"
   elif [ -n "$only" ] || [ "$end" = empty ] || [ "$end" = stop ]; then
     rm -f "$STATE/run.json"
-    log "run finished: $count ticket(s) built today"
+    log "run finished: $built ticket(s) built in this run, $count started today"
   elif [ "$end" = cap ]; then
     log "daily cap: $count ticket(s) built today (cap $max); the run continues tomorrow"
   fi
