@@ -3,7 +3,14 @@
 
 proj_path(){ :; }                                  # add your toolchain to PATH here if launchd's bare PATH lacks it
 proj_install(){ [ -z "$PROJECT_INSTALL" ] || ( cd "$1" && eval "$PROJECT_INSTALL" ); }
-proj_tools_ok(){ :; }
+# proj_tools_ok: each command's program is on PATH (doctor says which one is missing, before any agent call)
+proj_tools_ok(){
+  local c w; for c in "$PROJECT_INSTALL" "$PROJECT_CHECK_CMD" "$PROJECT_TEST_CMD"; do
+    [ -n "$c" ] || continue; w="${c%% *}"
+    case "$w" in */*) continue;; esac   # a path such as .venv/bin/python exists only after the install
+    command -v "$w" >/dev/null 2>&1 || { log "'$w' (from \"$c\" in .factory/project/project.env) is not on PATH"; return 1; }
+  done
+}
 proj_ready(){
   [ -n "$PROJECT_TEST_CMD" ] && return 0
   log "PROJECT_TEST_CMD is empty in .factory/project/project.env: the factory cannot gate a branch without tests"; return 1

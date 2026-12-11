@@ -95,3 +95,21 @@ describe("factory CLI", () => {
     expect(plugin.skills).toEqual(["./pack/skills/"]);
   });
 });
+
+describe("stack detection", () => {
+  it("python without a build system installs nothing; with one, an editable install", async () => {
+    // @ts-expect-error plain ESM module without types
+    const { detectStack } = (await import("../cli/init.mjs")) as { detectStack: (r: string) => { install: string; check: string; test: string } };
+    const plain = repo({ "pyproject.toml": '[project]\nname = "x"\n' });
+    expect(detectStack(plain)).toMatchObject({ install: "", check: "python3 -m compileall -q .", test: "python3 -m pytest -q" });
+    const built = repo({ "pyproject.toml": '[build-system]\nrequires = ["hatchling"]\n[tool.ruff]\n' });
+    expect(detectStack(built)).toMatchObject({ install: "python3 -m pip install -e .", check: "ruff check ." });
+  });
+  it("doctor names a command whose program is not on PATH", () => {
+    const dir = repo();
+    run(dir, "init", "--yes", "--install", "nosuchtool install", "--test", "true");
+    const r = execFileSync("bash", ["-c", "FACTORY_SOURCE_ONLY=1 . .factory/engine/factory.sh; proj_tools_ok 2>&1; echo rc=$?"], { cwd: dir, encoding: "utf8", env: { ...process.env, FACTORY_PROJECT: "", FACTORY_CONFIG: "" } });
+    expect(r).toContain("rc=1");
+    expect(r).toContain("'nosuchtool'");
+  });
+});

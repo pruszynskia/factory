@@ -25,7 +25,8 @@ open_blockers(){
 
 stage_claim(){
   local n="$1" wt body; wt="$(wt_of "$n")"
-  gh issue view "$n" -R "$REPO" --json number,title,body,labels,comments >"$STATE/issues/$n.json" || return 1
+  local err
+  err="$(gh issue view "$n" -R "$REPO" --json number,title,body,labels,comments 2>&1 >"$STATE/issues/$n.json")" || { tset "$n" reason "gh issue view failed: $(printf '%s' "$err" | tail -n 3 | tr '\n' ' ')"; return 1; }
   tset "$n" status active
   tset "$n" title "$(jq -r .title "$STATE/issues/$n.json")"
   body="$(jq -r .body "$STATE/issues/$n.json")"
@@ -43,9 +44,13 @@ stage_claim(){
   [ "$(printf '%s\n' "$body" | ac_count)" -gt 0 ] || { tset "$n" reason "brief has no numbered acceptance criteria (AC1, AC2...) under ## Acceptance criteria: add them to the issue, then remove agent:stuck"; return 37; }
   gh issue edit "$n" -R "$REPO" --add-label agent:working --remove-label ready-for-agent >/dev/null 2>&1
   gh issue comment "$n" -R "$REPO" --body "🤖 factory: picked up (risk: $(tget "$n" risk))" >/dev/null 2>&1
-  git -C "$ROOT" fetch -q origin main || return 1
-  [ -d "$wt" ] || { mkdir -p "$WT_BASE"; git -C "$ROOT" worktree add -q -B "agent/$n" "$wt" origin/main || return 1; }
-  proj_install "$wt" >"$STATE/logs/install-$n.log" 2>&1 || return 1
+  err="$(git -C "$ROOT" fetch -q origin main 2>&1)" || { tset "$n" reason "git fetch origin main failed: $(printf '%s' "$err" | tail -n 3 | tr '\n' ' ')"; return 1; }
+  if [ ! -d "$wt" ]; then
+    mkdir -p "$WT_BASE"
+    err="$(git -C "$ROOT" worktree add -q -B "agent/$n" "$wt" origin/main 2>&1)" || { tset "$n" reason "git worktree add $wt failed: $(printf '%s' "$err" | tail -n 3 | tr '\n' ' ')"; return 1; }
+  fi
+  proj_install "$wt" >"$STATE/logs/install-$n.log" 2>&1 || {
+    tset "$n" reason "the install command failed in the worktree ($STATE/logs/install-$n.log): $(tail -n 3 "$STATE/logs/install-$n.log" | tr '\n' ' ')"; return 1; }
 }
 
 # refresh_base <n>: bring the ticket branch onto current origin/main. 0 = already current, 2 = rebased, 1 = conflict (reason set, rebase aborted)

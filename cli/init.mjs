@@ -25,8 +25,13 @@ export function detectStack(root) {
     const nextSupabase = has("supabase") && Boolean(pkg.dependencies?.next);
     return { preset: nextSupabase && pm === "pnpm" ? "nextjs-supabase" : "generic", install, check, test: s.test ? (pm === "npm" ? "npm test" : `${pm} test`) : "" };
   }
-  if (has("pyproject.toml") || has("requirements.txt"))
-    return { preset: "generic", install: has("requirements.txt") ? "pip install -r requirements.txt" : "pip install -e .", check: "ruff check .", test: "pytest" };
+  if (has("pyproject.toml") || has("requirements.txt")) {
+    const py = has("pyproject.toml") ? readFileSync(join(root, "pyproject.toml"), "utf8") : "";
+    // an editable install needs a [build-system]; without one (tests import from src via pythonpath) there is nothing to install
+    const install = has("requirements.txt") ? "python3 -m pip install -r requirements.txt" : /^\[build-system\]/m.test(py) ? "python3 -m pip install -e ." : "";
+    const check = /^\[tool\.ruff/m.test(py) || has("ruff.toml") ? "ruff check ." : "python3 -m compileall -q .";
+    return { preset: "generic", install, check, test: "python3 -m pytest -q" };
+  }
   if (has("go.mod")) return { preset: "generic", install: "go mod download", check: "go vet ./...", test: "go test ./..." };
   if (has("Cargo.toml")) return { preset: "generic", install: "cargo fetch", check: "cargo clippy -- -D warnings", test: "cargo test" };
   return { preset: "generic", install: "", check: "", test: "" };

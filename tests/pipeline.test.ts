@@ -194,3 +194,22 @@ describe("Opus-first recovery", () => {
     expect(lines[2]).toContain("model=opusX effort=medium");
   });
 });
+
+describe("claim errors", () => {
+  it("say why the claim failed: the install command's last lines and its log", () => {
+    const c = setup();
+    fixture(c, "view-8", { number: 8, title: "T", body: "## Acceptance criteria\n- AC1: a\n", labels: [], comments: [] });
+    const r = sh(c, 'git(){ return 0; }; proj_install(){ echo "ERROR: pip: no such option -e"; return 1; }; mkdir -p "$(wt_of 8)"; stage_claim 8; echo rc=$?', { AUTO_ANSWER: "0" });
+    expect(r.out).toContain("rc=1");
+    const why = ticketField(c, 8, "reason");
+    expect(why).toContain("install command failed");
+    expect(why).toContain("install-8.log");
+    expect(why).toContain("no such option -e");
+  });
+  it("say why when git cannot fetch main", () => {
+    const c = setup();
+    fixture(c, "view-8", { number: 8, title: "T", body: "## Acceptance criteria\n- AC1: a\n", labels: [], comments: [] });
+    sh(c, 'git(){ [ "$3" = fetch ] && { echo "fatal: could not read from remote" >&2; return 128; }; return 0; }; stage_claim 8', { AUTO_ANSWER: "0" });
+    expect(ticketField(c, 8, "reason")).toContain("git fetch origin main failed: fatal: could not read from remote");
+  });
+});
