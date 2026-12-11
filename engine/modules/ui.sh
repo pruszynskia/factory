@@ -31,7 +31,7 @@ ui_suffix(){   # <ticket> <role: implement|review>
   screens="$(jq -r .body "$STATE/issues/$n.json" 2>/dev/null | design_screens | tr '\n' ' ' | sed 's/ *$//')"
   printf '%s' "This is a UI ticket. The app runs at http://localhost:$UI_APP_PORT ($PROJECT_UI_LOGIN). The design screens are served at http://localhost:$UI_DES_PORT/<file> (files in $PROJECT_DESIGN_DIR, index in $PROJECT_DESIGN_INDEX). Playwright MCP is available. Design screens for this ticket: ${screens:-none listed; match by route in $PROJECT_DESIGN_INDEX}. For each one: read its HTML source, open the design page and your page, take a screenshot of each with browser_take_screenshot (filename like design-NN.png and app-NN.png), then Read both PNGs from .playwright-mcp/. Also check browser_console_messages and browser_network_requests."
   [ "$role" = implement ] && printf '%s' " Required: you may not commit until .playwright-mcp/ holds at least one app-NN.png and one design-NN.png from this session and you have looked at both; the factory logs a warning when it finds none."
-  printf '%s' " Follow 'Browser verification' in docs/CODING_STANDARDS.md."
+  printf '%s' " Follow 'Browser verification' in $PROJECT_STANDARDS_DOC."
   [ "$role" = review ] && printf '%s' " Reviewer: a mismatch with the design in copy, structure, tokens or 44px targets is a blocking [ac] item; name the screenshot file in its failing scenario. The browser is the one exception to the no-commands rule."
 }
 # run_agent_ui <ticket> <role> <dir> <sid> <model> <timeout-s> <allowed> <prompt> [resume]: browser only when the ticket is flagged ui=1.
