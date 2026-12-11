@@ -37,6 +37,7 @@ Details, flags and what each file is for: [docs/install.md](docs/install.md).
 | `engine/agents/` | One adapter per coding agent: Claude Code, GitHub Copilot CLI, OpenCode |
 | `pack/` | Docs and skills every project gets: `AGENTS.md`, coding standards, review guide, 10 skills |
 | `docs/docs-pack.md` | What the pack holds and which agent reads what |
+| `docs/chat.md` | Slack and Telegram: setup, commands, safety |
 | `docs/agents.md` | Choosing an agent per role, and what the runner gives every agent |
 | `docs/project-profile.md` | The contract between the engine and a project |
 | `tests/` | Vitest tests that drive the engine with fake `gh`, agents and tools |

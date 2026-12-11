@@ -2,7 +2,7 @@
 
 The factory is split in two:
 
-- **Engine** (`engine/`, the same for every project): `factory.sh`, `modules/`, `gates.sh`, `checks.sh`, `lib.sh`, `ac-coverage.sh`, `quota.py`, `notify.py`, `bot.py`.
+- **Engine** (`engine/`, the same for every project): `factory.sh`, `modules/`, `gates.sh`, `checks.sh`, `lib.sh`, `ac-coverage.sh`, `quota.py`, `agentout.py`, `agents/`, `chat/`.
 - **Project profile**: everything about the project the factory works on. The engine finds it through two folders:
   - `FACTORY_PROJECT`: `project.env`, `hooks.sh`, `gates.sh`, `ac.sh`
   - `FACTORY_CONFIG`: `factory.env`, `allowed-packages.txt`, `high-risk-globs.txt`, `review-checklist.md`, `playwright-mcp.json`

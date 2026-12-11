@@ -1,7 +1,7 @@
 # factory module: state files, locks, auth, docker, preflight. Sourced by factory.sh, never run on its own.
 # ---- helpers
 log(){ printf '%s %s\n' "$(date '+%F %T')" "$*" | tee -a "$STATE/logs/factory.log" >&2; }
-notify(){ python3 "$HERE/notify.py" "$@" >/dev/null 2>&1 || true; }
+notify(){ node "$SCRIPTS/chat/notify.mjs" "$@" >/dev/null 2>&1 || true; }
 now(){ date +%s; }
 # digest_note <kind> <text> [issue]: something the owner reads once a day (the digest), not a message now
 digest_note(){ mkdir -p "$STATE"; jq -nc --arg t "$(now)" --arg k "$1" --arg x "$2" --arg n "${3:-}" '{ts:($t|tonumber),kind:$k,text:$x,issue:$n}' >>"$STATE/digest-events.jsonl"; log "$2"; }
