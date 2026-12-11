@@ -117,8 +117,8 @@ describe("one digest a day", () => {
     expect(digest(c)).toContain("#12 Logo");
     expect(notified(c)).toBe("");
     expect(readState(c, "digest-events.jsonl")).toContain("#12 Logo");
-    const bot = readFileSync(resolve("engine/bot.py"), "utf8");
-    expect(bot).toContain('"digest"}');
+    const bot = readFileSync(resolve("engine/chat/commands.mjs"), "utf8");
+    expect(bot).toContain('"digest"]');
     expect(factorySource()).toContain("digest) cmd_digest;;");
   });
 });
@@ -199,7 +199,7 @@ describe("/revert N refusals", () => {
     );
   });
   it("AC8: the bot and the dispatcher know /revert N", () => {
-    expect(readFileSync(resolve("engine/bot.py"), "utf8")).toContain('cmd == "revert"');
+    expect(readFileSync(resolve("engine/chat/commands.mjs"), "utf8")).toContain('["approve", "revert"]');
     expect(factorySource()).toContain("approve|changes|answer|unstack|prep|revert)");
   });
   it("AC8: a revert the owner asked for is not counted by the circuit breaker", () => {

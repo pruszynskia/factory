@@ -8,6 +8,7 @@
 #   factory.sh approve N | changes N | answer N | unstack N      (text on stdin for changes/answer/unstack)
 #   factory.sh digest | revert N           the daily digest (also sent once a day by the tick); undo a merged PR
 #   factory.sh release                     owner only, in a terminal: db push, then move the `release` branch (production) to main
+#   factory.sh chat slack|telegram | chat-serve   connect a chat (tokens to the keychain); run the chat bot
 #   factory.sh prep N                      dry run: rebase, env files, local database for ticket N, no Claude session
 set -uo pipefail
 
@@ -38,9 +39,10 @@ proj_path
 : "${PROJECT_GUIDE_DOCS:=AGENTS.md, docs/CODING_STANDARDS.md, docs/ARCHITECTURE.md and docs/REVIEW.md}"
 : "${PROJECT_RULES_WORDS:=the product rules in AGENTS.md}"
 : "${PROJECT_CARRY_LABELS:=}"   # labels a split or blocker issue inherits from its parent (besides no-auto)
-: "${FACTORY_AGENT:=claude}" "${CLAUDE_QUOTA:=auto}" "${MAX_AGENT_MINUTES_DAY:=0}"   # agents: modules/agent.sh; Claude plan pacing: modules/claude-quota.sh
+: "${FACTORY_AGENT:=claude}" "${CLAUDE_QUOTA:=auto}" "${MAX_AGENT_MINUTES_DAY:=0}" "${FACTORY_CHAT:=auto}"   # agents: modules/agent.sh; Claude plan pacing: modules/claude-quota.sh
 : "${REVIEW_BUDGET_USD:=5}" "${REVIEW_AGENT_LINES:=800}"
 : "${AUTO_APPROVE:=1}" "${REFINE_BATCH:=3}" "${REFINE_PER_RUN:=8}" "${AUDIT_EVERY_HOURS:=24}" "${AUDIT_MAX_NEW:=5}"
+export FACTORY_CHAT PROJECT_NAME
 export FACTORY_RUN=1 FACTORY_ROOT="$ROOT" FACTORY_STATE="$STATE" FACTORY_ENGINE="$SCRIPTS"
 NL=$'\n'
 REFINED_N=0; REFINE_LAST=0
@@ -81,6 +83,8 @@ case "$cmd" in
   resume) cmd_resume;; canrun) cmd_canrun;; release) cmd_release;;
   stop) touch "$STATE/STOP"; echo "will stop after the current ticket";;
   digest) cmd_digest;;
+  chat) exec node "$SCRIPTS/chat/setup.mjs" "$@";;
+  chat-serve) exec node "$SCRIPTS/chat/serve.mjs";;
   agents) for r in $FACTORY_ROLES; do printf '%-10s %s\n' "$r" "$(agent_for "$r")"; done;;
   approve|changes|answer|unstack|prep|revert) case "${1:-}" in ''|*[!0-9]*) echo "issue number required"; exit 2;; esac; "cmd_$cmd" "$1";;
   *) sed -n '2,9p' "$0";;

@@ -14,7 +14,7 @@ import { join, resolve } from "node:path";
 import { afterEach } from "vitest";
 
 // Sources engine/factory.sh with FACTORY_SOURCE_ONLY=1 and a fake `gh` that answers from fixture files,
-// so the run/queue/approve logic is tested without GitHub, Claude or Telegram.
+// so the run/queue/approve logic is tested without GitHub, agents or a chat.
 const SCRIPT = resolve("engine/factory.sh");
 /** The example project profile the tests run the engine against. */
 export const PROJECT = resolve("examples/nextjs-supabase/project");
@@ -98,7 +98,7 @@ export const calls = (c: Ctx): string[] => {
   return existsSync(f) ? readFileSync(f, "utf8").split("\n").filter(Boolean) : [];
 };
 
-/** Runs `body` after sourcing factory.sh. notify is stubbed so nothing reaches Telegram. */
+/** Runs `body` after sourcing factory.sh. notify is stubbed so nothing reaches a chat. */
 export function sh(c: Ctx, body: string, env: Record<string, string> = {}) {
   mkdirSync(c.root, { recursive: true });
   const file = join(c.dir, "harness.sh");

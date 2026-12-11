@@ -7,7 +7,7 @@ cmd_tick(){
   local f act=0
   for f in "$STATE"/tickets/[0-9]*.json; do [ -f "$f" ] && [ "$(tget "$(basename "$f" .json)" status)" = active ] && act=1; done
   if [ -n "$AUTO_START_HOUR" ] && [ "$(date +%H)" -ge "$AUTO_START_HOUR" ] && [ "$(cat "$STATE/auto-start.date" 2>/dev/null)" != "$(date +%F)" ]; then
-    date +%F >"$STATE/auto-start.date"   # once a day, and only here: no Telegram message, the digest tells what happened
+    date +%F >"$STATE/auto-start.date"   # once a day, and only here: no chat message, the digest tells what happened
     log "AUTO_START_HOUR: starting the day's run"
     cmd_run; return 0
   fi

@@ -30,7 +30,7 @@ refine_one(){
     local sec; sec(){ awk -v h="## $1" '/^## /{f=index($0,h)==1;next} f&&NF' "$out" | grep -v '^Risk:' | cut -c1-110 | head -n "${2:-12}"; }
     local msg foot="${NL}${NL}Full brief: issue #$n on GitHub. Reply to this message to request changes."
     msg="📝 $tag #$n: $(gh issue view "$n" -R "$REPO" --json title --jq .title)${NL}${NL}🎯 Goal${NL}$(sec Goal 2)${NL}${NL}📦 Scope${NL}$(sec Scope 4)${NL}${NL}✅ Acceptance criteria${NL}$(sec 'Acceptance criteria' 5)${NL}${NL}⚠️ $(grep -m1 '^Risk:' "$out")${NL}${NL}🤔 Assumptions${NL}$(sec Assumptions 2)"
-    # Telegram brief capped at 1000 chars incl. footer
+    # chat brief capped at 1000 chars incl. footer
     [ ${#msg} -gt $((1000-${#foot})) ] && msg="${msg:0:$((1000-${#foot}-1))}…"
     if [ "$auto" = 1 ]; then cmd_approve "$n" >/dev/null; digest_note approved "#$n auto-approved: $(gh issue view "$n" -R "$REPO" --json title --jq .title 2>/dev/null)" "$n"
     else notify --buttons "[[\"Approve\",\"approve:$n\"],[\"Needs changes\",\"changes:$n\"]]" "$msg$foot"; fi
