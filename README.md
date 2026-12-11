@@ -123,7 +123,7 @@ npx @pruszynskia/factory service install # then it runs every 15 minutes
 
 - pnpm, Yarn or Bun: use `pnpm dlx`, `yarn dlx` or `bunx` in place of `npx`. `init` reads your lockfile (or `packageManager`) and writes install, check and test commands for that package manager.
 - Every question and flag: [docs/install.md](docs/install.md)
-- Slack or Telegram: `npx @pruszynskia/factory chat slack`, see [docs/chat.md](docs/chat.md)
+- Slack or Telegram, step by step (tokens, channel, troubleshooting): [docs/chat-setup.md](docs/chat-setup.md); what the chat does: [docs/chat.md](docs/chat.md)
 - Inside your agent, the `factory` skill answers "what is the factory doing?", "run issue 12", "turn this into a ticket"
 - Update later: `npx @pruszynskia/factory update --pr` opens a PR; files you edited get the new version beside them
 
@@ -244,7 +244,7 @@ A preset is a folder in `examples/` with `project/` (`project.env`, `hooks.sh`, 
 | `pack/` | Docs and skills every project gets: `AGENTS.md`, standards, review guide, 10 skills |
 | `examples/` | Stack presets `init` starts from |
 | `.claude-plugin/` | Claude Code plugin and marketplace files for the skills |
-| `docs/` | [install](docs/install.md), [agents](docs/agents.md), [chat](docs/chat.md), [docs pack](docs/docs-pack.md), [project profile](docs/project-profile.md) |
+| `docs/` | [install](docs/install.md), [agents](docs/agents.md), [chat](docs/chat.md), [chat setup](docs/chat-setup.md), [docs pack](docs/docs-pack.md), [project profile](docs/project-profile.md) |
 | `tests/` | Vitest tests that drive the engine with fake `gh`, agents and tools |
 
 ## Development
