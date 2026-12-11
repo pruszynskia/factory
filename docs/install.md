@@ -59,7 +59,7 @@ npx @pruszynskia/factory doctor              # tools, agent logins, project chec
 npx @pruszynskia/factory agents              # which agent runs each role
 npx @pruszynskia/factory run --issue 12      # one ticket, start to finish
 npx @pruszynskia/factory service install     # tick every 15 min (launchd on macOS, systemd user timer on Linux)
-npx @pruszynskia/factory chat slack         # or telegram: see docs/chat.md
+npx @pruszynskia/factory chat slack         # or telegram: see docs/chat-setup.md
 npx @pruszynskia/factory update [--pr]       # new engine, docs and skills; --pr opens a pull request
 npx @pruszynskia/factory uninstall           # removes the service and the engine; your files stay
 ```

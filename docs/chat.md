@@ -7,7 +7,8 @@ one interface (`engine/chat/`), so the commands, buttons and replies work the sa
 npx @pruszynskia/factory chat slack       # or: chat telegram
 ```
 
-It walks you through creating the bot, asks for the tokens without echoing them, stores them in the OS
+Step by step, with every token, id and setting and a troubleshooting table: [chat-setup.md](chat-setup.md).
+In short: it walks you through creating the bot, asks for the tokens without echoing them, stores them in the OS
 keychain (macOS Keychain, or `secret-tool` on Linux) as `<PROJECT_NAME>-slack-bot-token` and so on, and sends
 a test message. Then set `FACTORY_CHAT=slack` in `.factory/config/factory.env` and run
 `npx @pruszynskia/factory service install`: it adds the chat bot next to the 15-minute tick.
