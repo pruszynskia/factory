@@ -1,0 +1,34 @@
+# Packages an agent may add. One per line; trailing * is a glob (e.g. @radix-ui/*).
+# Anything else: the ticket goes to "stuck" and you decide.
+next
+react
+react-dom
+typescript
+tailwindcss
+@tailwindcss/*
+postcss
+autoprefixer
+class-variance-authority
+clsx
+tailwind-merge
+lucide-react
+@radix-ui/*
+zod
+server-only
+@supabase/supabase-js
+@supabase/ssr
+vitest
+@vitest/*
+@vitejs/plugin-react
+vite-tsconfig-paths
+jsdom
+@testing-library/*
+@playwright/test
+playwright
+@types/*
+eslint
+eslint-config-next
+@eslint/*
+typescript-eslint
+prettier
+prettier-plugin-tailwindcss
