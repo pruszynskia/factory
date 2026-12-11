@@ -126,3 +126,42 @@ describe("pack option", () => {
     expect(run(dir, "update")).toContain("0 added");
   });
 });
+
+describe("package managers", () => {
+  type Stack = { pm: string; install: string; check: string; test: string };
+  const detect = async (files: Record<string, string>): Promise<Stack> => {
+    // @ts-expect-error plain ESM module without types
+    const { detectStack } = (await import("../cli/init.mjs")) as { detectStack: (r: string) => Stack };
+    return detectStack(repo(files));
+  };
+  const pkg = (extra: object = {}) => JSON.stringify({ scripts: { check: "tsc", test: "vitest run" }, ...extra });
+
+  it("pnpm: from the lockfile, with `pnpm run` for the project's scripts", async () => {
+    expect(await detect({ "package.json": pkg(), "pnpm-lock.yaml": "" })).toEqual(
+      expect.objectContaining({ pm: "pnpm", install: "pnpm install --frozen-lockfile", check: "pnpm run check", test: "pnpm run test" }),
+    );
+  });
+  it("yarn classic and yarn berry: `yarn run check`, never yarn's own `yarn check`", async () => {
+    expect(await detect({ "package.json": pkg(), "yarn.lock": "" })).toEqual(
+      expect.objectContaining({ pm: "yarn", install: "yarn install --frozen-lockfile", check: "yarn run check", test: "yarn run test" }),
+    );
+    expect(await detect({ "package.json": pkg(), "yarn.lock": "", ".yarnrc.yml": "" })).toEqual(
+      expect.objectContaining({ pm: "yarn", install: "yarn install --immutable" }),
+    );
+  });
+  it("the packageManager field wins over the lockfile", async () => {
+    expect((await detect({ "package.json": pkg({ packageManager: "yarn@4.5.0" }), "package-lock.json": "" })).install).toBe("yarn install --immutable");
+    expect((await detect({ "package.json": pkg({ packageManager: "pnpm@10.0.0" }) })).pm).toBe("pnpm");
+  });
+  it("npm: npm ci with a lockfile, npm install without", async () => {
+    expect((await detect({ "package.json": pkg(), "package-lock.json": "" })).install).toBe("npm ci");
+    expect((await detect({ "package.json": pkg() })).install).toBe("npm install");
+  });
+  it("prints next steps for the runner you used: pnpm dlx, yarn dlx or npx", () => {
+    for (const [ua, cmd] of [["pnpm/10.0.0 npm/? node/v24", "pnpm dlx"], ["yarn/4.5.0 npm/? node/v24", "yarn dlx"], ["npm/11.0.0 node/v24", "npx"]]) {
+      const dir = repo();
+      const out = execFileSync("node", [BIN, "init", "--yes", "--test", "true"], { cwd: dir, encoding: "utf8", env: { ...process.env, npm_config_user_agent: ua } });
+      expect(out).toContain(`${cmd} @pruszynskia/factory doctor`);
+    }
+  });
+});

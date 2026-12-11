@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { init } from "../cli/init.mjs";
 import { service } from "../cli/service.mjs";
 import { update } from "../cli/update.mjs";
-import { VERSION, gitRoot, parseArgs } from "../cli/util.mjs";
+import { CMD, VERSION, gitRoot, parseArgs } from "../cli/util.mjs";
 
 const argv = process.argv.slice(2);
 const opts = parseArgs(argv);
@@ -19,7 +19,7 @@ const cmd = argv[0]?.startsWith("--") && ["--version", "--help"].includes(argv[0
 
 function engine(root) {
   const f = join(root, ".factory", "engine", "factory.sh");
-  if (!existsSync(f)) throw new Error("The factory is not installed here: run `npx @pruszynskia/factory init` first.");
+  if (!existsSync(f)) throw new Error(`The factory is not installed here: run \`${CMD()} init\` first.`);
   return f;
 }
 

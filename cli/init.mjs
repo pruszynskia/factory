@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { asker } from "./ask.mjs";
 import { GITIGNORE, factoryEnv, linkSkills, managedFiles, place, profileFiles, saveManifest } from "./files.mjs";
-import { gitRoot, repoSlug, write } from "./util.mjs";
+import { CMD, gitRoot, repoSlug, write } from "./util.mjs";
 
 const AGENTS = [
   ["claude", "Claude Code"],
@@ -13,17 +13,37 @@ const AGENTS = [
 const MODEL_HINT = { copilot: "gpt-5", opencode: "anthropic/claude-sonnet-4-5" };
 
 /** install / check / test commands guessed from the files in the repo */
+/** npm, pnpm, yarn (classic), yarnBerry (2+) or bun: the packageManager field first, then the lockfile. */
+export function packageManager(root, pkg = {}) {
+  const has = (f) => existsSync(join(root, f));
+  const field = String(pkg.packageManager ?? "");
+  const m = /^(npm|pnpm|yarn|bun)@(\d+)/.exec(field);
+  if (m) return m[1] === "yarn" && Number(m[2]) >= 2 ? "yarnBerry" : m[1];
+  if (has("pnpm-lock.yaml")) return "pnpm";
+  if (has("yarn.lock")) return has(".yarnrc.yml") ? "yarnBerry" : "yarn";
+  if (has("bun.lockb") || has("bun.lock")) return "bun";
+  return "npm";
+}
+
 export function detectStack(root) {
   const has = (f) => existsSync(join(root, f));
   if (has("package.json")) {
     const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
     const s = pkg.scripts ?? {};
-    const pm = has("pnpm-lock.yaml") ? "pnpm" : has("yarn.lock") ? "yarn" : has("bun.lockb") ? "bun" : "npm";
-    const install = { pnpm: "pnpm install --frozen-lockfile", yarn: "yarn install --frozen-lockfile", bun: "bun install", npm: "npm ci" }[pm];
-    const run = (n) => (pm === "npm" ? `npm run ${n}` : `${pm} ${n}`);
+    const pm = packageManager(root, pkg);
+    const install = {
+      pnpm: "pnpm install --frozen-lockfile",
+      yarn: "yarn install --frozen-lockfile",
+      yarnBerry: "yarn install --immutable",
+      bun: "bun install --frozen-lockfile",
+      npm: has("package-lock.json") ? "npm ci" : "npm install",
+    }[pm];
+    const bin = pm === "yarnBerry" ? "yarn" : pm;
+    // `<pm> run <script>`: `yarn check` and `pnpm check` can be the package manager's own commands, never the project's script
+    const run = (n) => `${bin} run ${n}`;
     const check = s.check ? run("check") : s.lint ? run("lint") : s.typecheck ? run("typecheck") : "";
     const nextSupabase = has("supabase") && Boolean(pkg.dependencies?.next);
-    return { preset: nextSupabase && pm === "pnpm" ? "nextjs-supabase" : "generic", install, check, test: s.test ? (pm === "npm" ? "npm test" : `${pm} test`) : "" };
+    return { preset: nextSupabase && pm === "pnpm" ? "nextjs-supabase" : "generic", pm: bin, install, check, test: s.test ? (bin === "npm" ? "npm test" : run("test")) : "" };
   }
   if (has("pyproject.toml") || has("requirements.txt")) {
     const py = has("pyproject.toml") ? readFileSync(join(root, "pyproject.toml"), "utf8") : "";
@@ -100,10 +120,11 @@ function report(a, { written, kept }) {
   log("\nNext:");
   const steps = ["Fill the product rules in AGENTS.md and the folder map in docs/ARCHITECTURE.md."];
   if (!a.docsOnly) {
-    steps.push("npx @pruszynskia/factory doctor          checks tools, agent logins and the project");
-    if (a.chat !== "none") steps.push(`npx @pruszynskia/factory chat ${a.chat}     connects ${a.chat} (tokens go to the keychain)`);
-    steps.push("npx @pruszynskia/factory run --issue N   one ticket, start to finish");
-    steps.push("npx @pruszynskia/factory service install runs the factory in the background");
+    const f = CMD();
+    steps.push(`${f} doctor            checks tools, agent logins and the project`);
+    if (a.chat !== "none") steps.push(`${f} chat ${a.chat}       connects ${a.chat} (tokens go to the keychain)`);
+    steps.push(`${f} run --issue N     one ticket, start to finish`);
+    steps.push(`${f} service install   runs the factory in the background`);
   }
   steps.forEach((s, i) => log(`  ${String(i + 1)}. ${s}`));
 }

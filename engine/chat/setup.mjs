@@ -82,7 +82,9 @@ async function main() {
   if (!t) throw new Error("the keychain did not return the tokens just saved");
   await t.send(`✅ The factory can reach you on ${which}. Send help for the commands.`);
   log(`\nSent a test message. Set FACTORY_CHAT=${which} in .factory/config/factory.env, then:`);
-  log("  npx @pruszynskia/factory service install   (runs the chat bot in the background with the factory)");
+  const pm = (process.env.npm_config_user_agent ?? "").split("/")[0];
+  const run = { pnpm: "pnpm dlx", yarn: "yarn dlx", bun: "bunx" }[pm] ?? "npx";
+  log(`  ${run} @pruszynskia/factory service install   (runs the chat bot in the background with the factory)`);
 }
 
 main().catch((e) => {
