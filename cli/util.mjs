@@ -29,6 +29,13 @@ export function repoSlug(root) {
   return m ? m[1] : "";
 }
 
+/** How the user ran us, for the commands we print: npx, pnpm dlx, yarn dlx or bunx (from the runner's user agent). */
+export function runner(ua = process.env.npm_config_user_agent ?? "") {
+  const pm = ua.split("/")[0];
+  return { pnpm: "pnpm dlx", yarn: "yarn dlx", bun: "bunx" }[pm] ?? "npx";
+}
+export const CMD = (ua) => `${runner(ua)} @pruszynskia/factory`;
+
 export const sha = (text) => createHash("sha256").update(text).digest("hex").slice(0, 16);
 
 /** Every file under dir, as paths relative to dir. */

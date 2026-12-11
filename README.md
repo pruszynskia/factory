@@ -3,7 +3,7 @@
 **Turns GitHub issues into reviewed, tested, merged pull requests, with any coding agent.**
 
 ```sh
-npx @pruszynskia/factory init
+npx @pruszynskia/factory init        # or: pnpm dlx @pruszynskia/factory init, yarn dlx @pruszynskia/factory init
 ```
 
 You write a one-line issue. The factory turns it into a brief with numbered acceptance criteria, waits for
@@ -121,6 +121,7 @@ npx @pruszynskia/factory run --issue 12  # one ticket, start to finish
 npx @pruszynskia/factory service install # then it runs every 15 minutes
 ```
 
+- pnpm, Yarn or Bun: use `pnpm dlx`, `yarn dlx` or `bunx` in place of `npx`. `init` reads your lockfile (or `packageManager`) and writes install, check and test commands for that package manager.
 - Every question and flag: [docs/install.md](docs/install.md)
 - Slack or Telegram: `npx @pruszynskia/factory chat slack`, see [docs/chat.md](docs/chat.md)
 - Inside your agent, the `factory` skill answers "what is the factory doing?", "run issue 12", "turn this into a ticket"

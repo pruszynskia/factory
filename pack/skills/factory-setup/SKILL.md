@@ -5,7 +5,7 @@ description: Set up or change the issue factory for this project - which coding 
 
 # Set up the factory
 
-First install: run `npx @pruszynskia/factory init` in the project root and answer its questions. It writes
+First install: run `npx @pruszynskia/factory init` (or `pnpm dlx` / `yarn dlx` in place of `npx`) in the project root and answer its questions. It writes
 `AGENTS.md`, the docs, the skills and `.factory/`.
 
 To change settings later, edit `.factory/config/factory.env` and run `factory doctor`:

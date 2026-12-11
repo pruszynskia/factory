@@ -7,6 +7,23 @@ cd your-repo
 npx @pruszynskia/factory init
 ```
 
+With pnpm, Yarn (2 or later) or Bun, run it the same way through your package manager:
+
+| Package manager | Run the CLI with |
+|---|---|
+| npm | `npx @pruszynskia/factory <command>` |
+| pnpm | `pnpm dlx @pruszynskia/factory <command>` |
+| Yarn 2+ | `yarn dlx @pruszynskia/factory <command>` (Yarn 1 has no `dlx`: use `npx`) |
+| Bun | `bunx @pruszynskia/factory <command>` |
+
+`init` prints the next steps with the runner you used. It finds the project's package manager from the
+`packageManager` field in `package.json`, then the lockfile (`pnpm-lock.yaml`, `yarn.lock` with or without
+`.yarnrc.yml`, `bun.lock`, `package-lock.json`), and writes matching commands: `pnpm install
+--frozen-lockfile`, `yarn install --immutable` (Yarn 2+) or `--frozen-lockfile` (Yarn 1), `npm ci`, and
+`<pm> run check` / `<pm> run test` (with `run`, because `yarn check` is Yarn's own command).
+
+The examples below use `npx`.
+
 `init` asks:
 
 | Question | Flag for `--yes` runs | Default |
