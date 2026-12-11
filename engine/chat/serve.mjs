@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // The chat bot: answers only the person it is set up for, on the chat in FACTORY_CHAT. `factory.sh chat-serve` runs it.
 import { handle } from "./commands.mjs";
+import { remember } from "./threads.mjs";
 import { pick } from "./transports.mjs";
 
 const chat = pick();
@@ -16,5 +17,7 @@ await chat.listen(async (msg) => {
   } catch (e) {
     answer = `error: ${e instanceof Error ? e.message : String(e)}`;
   }
-  if (answer) await chat.send(answer).catch(() => {});
+  if (!answer) return;
+  const id = await chat.send(answer, undefined, msg.replyTo ?? msg.thread).catch(() => "");
+  if (id && msg.thread) remember(id, msg.thread);
 });

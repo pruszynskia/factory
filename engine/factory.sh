@@ -9,6 +9,7 @@
 #   factory.sh digest | revert N           the daily digest (also sent once a day by the tick); undo a merged PR
 #   factory.sh release                     owner only, in a terminal: db push, then move the `release` branch (production) to main
 #   factory.sh chat slack|telegram | chat-serve   connect a chat (tokens to the keychain); run the chat bot
+#   factory.sh ask --thread KEY --file F | mergepr N   the chat agent (free text from Slack/Telegram); merge a green PR
 #   factory.sh prep N                      dry run: rebase, env files, local database for ticket N, no Claude session
 set -uo pipefail
 
@@ -69,6 +70,7 @@ REFINED_N=0; REFINE_LAST=0
 . "$SCRIPTS/modules/digest.sh"
 . "$SCRIPTS/modules/revert.sh"
 . "$SCRIPTS/modules/release.sh"
+. "$SCRIPTS/modules/cmd-ask.sh"
 
 [ -n "${FACTORY_SOURCE_ONLY:-}" ] && return 0 2>/dev/null   # tests source the functions without running a command
 cmd="${1:-help}"; shift || true
@@ -85,6 +87,8 @@ case "$cmd" in
   digest) cmd_digest;;
   chat) exec node "$SCRIPTS/chat/setup.mjs" "$@";;
   chat-serve) exec node "$SCRIPTS/chat/serve.mjs";;
+  ask) cmd_ask "$@";;
+  mergepr) case "${1:-}" in ''|*[!0-9]*) echo "PR number required"; exit 2;; esac; cmd_mergepr "$1";;
   agents) for r in $FACTORY_ROLES; do printf '%-10s %s\n' "$r" "$(agent_for "$r")"; done;;
   approve|changes|answer|unstack|prep|revert) case "${1:-}" in ''|*[!0-9]*) echo "issue number required"; exit 2;; esac; "cmd_$cmd" "$1";;
   *) sed -n '2,9p' "$0";;

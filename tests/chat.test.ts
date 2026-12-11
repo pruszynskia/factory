@@ -2,7 +2,9 @@ import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
-import { resolve } from "node:path";
+import { mkdtempSync, readFileSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain ESM module without types
 import { handle, HELP } from "../engine/chat/commands.mjs";
@@ -31,8 +33,10 @@ describe("chat commands", () => {
   it("validates issue numbers and never passes free text as an argument", () => {
     const f = fake();
     expect(h({ text: "approve 12" }, f)).toBe("ran approve 12");
-    expect(h({ text: "approve 12;rm -rf /" }, f)).toBe(HELP);
-    expect(h({ text: "revert abc" }, f)).toBe(HELP);
+    expect(h({ text: "approve 12;rm -rf /", thread: "t1" }, f)).toContain("On it");
+    expect(h({ text: "revert abc", thread: "t2" }, f)).toContain("On it");
+    expect(f.calls.map((c) => c.args[0])).toEqual(["approve"]);   // the malformed ones went to the agent as text, never as arguments
+    expect(h({ text: "help" }, f)).toBe(HELP);
     expect(h({ text: "unstack 7 use the old API" }, f)).toBe("ran unstack 7");
     expect(f.calls.at(-1)).toEqual({ args: ["unstack", "7"], stdin: "use the old API" });
   });
@@ -197,7 +201,11 @@ describe("slack socket mode", () => {
     for (const s of ws.sockets) s.destroy();
     ws.server.close();
     expect(acks).toEqual(["e1", "e2", "e3", "e4", "e5", "e6"]);
-    expect(seen).toEqual([{ text: "status", replied: undefined }, { text: "drop AC3", replied: "📝 BRIEF READY #12 Logo" }, { button: "approve:12" }]);
+    expect(seen).toEqual([
+      { text: "status", replied: undefined, id: "2", thread: "2" },
+      { text: "drop AC3", replied: "📝 BRIEF READY #12 Logo", id: "2", thread: "1" },
+      { button: "approve:12", thread: undefined },
+    ]);
   });
 });
 
@@ -220,5 +228,25 @@ describe("bot name", () => {
     expect(m.display_information.name).toBe("Recruiter OS Factory");
     expect(m.features.bot_user.display_name).toBe("recruiter-os-factory");
     expect(slackManifest("Other App Factory").features.bot_user.display_name).toBe("other-app-factory");
+  });
+});
+
+describe("chat agent: free text", () => {
+  it("goes to the agent in the background, in its conversation, with the text in a private file", () => {
+    const state = mkdtempSync(join(tmpdir(), "chat-state-"));
+    process.env.FACTORY_STATE = state;
+    const f = fake();
+    expect(h({ text: "why is #12 stuck? fix the flaky test", thread: "1700.0002" }, f)).toContain("On it");
+    const [cmd, , key, , file] = f.detached[0];
+    expect([cmd, key]).toEqual(["ask", "1700.0002"]);
+    expect(readFileSync(file, "utf8")).toBe("why is #12 stuck? fix the flaky test");
+    expect(statSync(file).mode & 0o777).toBe(0o600);
+    Reflect.deleteProperty(process.env, "FACTORY_STATE");
+  });
+  it("merge N and the Merge button merge a PR; unstack button unstacks", () => {
+    const f = fake();
+    expect(h({ text: "merge 34" }, f)).toBe("ran mergepr 34");
+    expect(h({ button: "mergepr:34" }, f)).toBe("ran mergepr 34");
+    expect(h({ button: "unstack:7" }, f)).toBe("ran unstack 7");
   });
 });
