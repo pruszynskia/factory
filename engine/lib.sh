@@ -29,4 +29,5 @@ ac_test_files(){
 }
 
 # the project decides what a test title is in its languages: ac_titled_ids <file> and ac_test_candidates <changed files> (project/ac.sh)
-. "${FACTORY_PROJECT:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/project}/ac.sh"
+_lib="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -n "${FACTORY_PROJECT:-}" ]; then . "$FACTORY_PROJECT/ac.sh"; elif [ -d "$_lib/project" ]; then . "$_lib/project/ac.sh"; else . "$_lib/../project/ac.sh"; fi

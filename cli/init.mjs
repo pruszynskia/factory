@@ -1,0 +1,103 @@
+// factory init: asks a few questions, then sets the project up (docs and skills pack, engine, profile, settings).
+import { existsSync, readFileSync } from "node:fs";
+import { basename, join } from "node:path";
+import { asker } from "./ask.mjs";
+import { GITIGNORE, factoryEnv, linkSkills, managedFiles, place, profileFiles, saveManifest } from "./files.mjs";
+import { gitRoot, repoSlug, write } from "./util.mjs";
+
+const AGENTS = [
+  ["claude", "Claude Code"],
+  ["copilot", "GitHub Copilot CLI"],
+  ["opencode", "OpenCode"],
+];
+const MODEL_HINT = { copilot: "gpt-5", opencode: "anthropic/claude-sonnet-4-5" };
+
+/** install / check / test commands guessed from the files in the repo */
+export function detectStack(root) {
+  const has = (f) => existsSync(join(root, f));
+  if (has("package.json")) {
+    const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+    const s = pkg.scripts ?? {};
+    const pm = has("pnpm-lock.yaml") ? "pnpm" : has("yarn.lock") ? "yarn" : has("bun.lockb") ? "bun" : "npm";
+    const install = { pnpm: "pnpm install --frozen-lockfile", yarn: "yarn install --frozen-lockfile", bun: "bun install", npm: "npm ci" }[pm];
+    const run = (n) => (pm === "npm" ? `npm run ${n}` : `${pm} ${n}`);
+    const check = s.check ? run("check") : s.lint ? run("lint") : s.typecheck ? run("typecheck") : "";
+    const nextSupabase = has("supabase") && Boolean(pkg.dependencies?.next);
+    return { preset: nextSupabase && pm === "pnpm" ? "nextjs-supabase" : "generic", install, check, test: s.test ? (pm === "npm" ? "npm test" : `${pm} test`) : "" };
+  }
+  if (has("pyproject.toml") || has("requirements.txt"))
+    return { preset: "generic", install: has("requirements.txt") ? "pip install -r requirements.txt" : "pip install -e .", check: "ruff check .", test: "pytest" };
+  if (has("go.mod")) return { preset: "generic", install: "go mod download", check: "go vet ./...", test: "go test ./..." };
+  if (has("Cargo.toml")) return { preset: "generic", install: "cargo fetch", check: "cargo clippy -- -D warnings", test: "cargo test" };
+  return { preset: "generic", install: "", check: "", test: "" };
+}
+
+export async function init(opts) {
+  const root = gitRoot();
+  if (!root) throw new Error("Run init inside a git repository (git init first).");
+  const q = asker(opts);
+  const stack = detectStack(root);
+  const a = { name: basename(root), repo: repoSlug(root), models: {} };
+  try {
+    a.agent = await q.pick("Which agent runs the factory?", AGENTS, "claude", "agent");
+    if (a.agent !== "claude") a.models[a.agent] = await q.text(`Model for ${a.agent}`, MODEL_HINT[a.agent], "model");
+    a.reviewAgent = await q.pick("Review with a second agent? A different agent catches different mistakes.", [["", "no, the same agent"], ...AGENTS.filter(([v]) => v !== a.agent)], "", "review-agent");
+    if (a.reviewAgent && a.reviewAgent !== "claude") a.models[a.reviewAgent] ||= await q.text(`Model for ${a.reviewAgent}`, MODEL_HINT[a.reviewAgent], "review-model");
+    const used = await q.text("Coding agents you use in this repo (skills go where they look)", [...new Set(["claude", a.agent, a.reviewAgent].filter(Boolean))].join(","), "skills-for");
+    a.skillAgents = used.split(",").map((s) => s.trim()).filter(Boolean);
+    a.preset = await q.pick("Stack", [["generic", "any stack: you give install, check and test commands"], ["nextjs-supabase", "Next.js + pnpm + Supabase"]], stack.preset, "preset");
+    a.install = a.check = a.test = "";
+    if (a.preset === "generic") {
+      a.install = await q.text("Install command", stack.install, "install");
+      a.check = await q.text("Check command (lint, types)", stack.check, "check");
+      a.test = await q.text("Test command", stack.test, "test");
+    }
+    a.chat = await q.pick("Chat to reach the factory from your phone", [["none", "none for now"], ["slack", "Slack"], ["telegram", "Telegram"]], "none", "chat");
+    a.docsOnly = !(await q.yes("Install the factory too (no = docs and skills only)?", true, "factory"));
+  } finally {
+    q.close();
+  }
+  const presetCmds = a.preset === "nextjs-supabase" ? { check: "pnpm check", test: "pnpm test" } : a;
+  a.vars = { PROJECT_NAME: a.name, CHECK_CMD: presetCmds.check || "<check command>", TEST_CMD: presetCmds.test || "<test command>" };
+  return install(root, a);
+}
+
+export function install(root, a) {
+  const managed = managedFiles(a);
+  const res = place(root, managed);
+  if (!a.docsOnly) {
+    const prof = place(root, profileFiles(a));
+    res.written.push(...prof.written);
+    res.kept.push(...prof.kept);
+    const env = place(root, [[".factory/config/factory.env", factoryEnv(a)]]);
+    res.written.push(...env.written);
+    res.kept.push(...env.kept);
+    gitignore(root);
+  }
+  if (a.skillAgents.includes("claude")) res.written.push(...linkSkills(root));
+  saveManifest(root, managed, a);
+  report(a, res);
+  return res;
+}
+
+function gitignore(root) {
+  const p = join(root, ".gitignore");
+  const cur = existsSync(p) ? readFileSync(p, "utf8") : "";
+  const add = GITIGNORE.filter((l) => !cur.split("\n").includes(l));
+  if (add.length) write(p, `${cur}${cur && !cur.endsWith("\n") ? "\n" : ""}${add.join("\n")}\n`);
+}
+
+function report(a, { written, kept }) {
+  const log = (s) => process.stdout.write(`${s}\n`);
+  log(`\nWrote ${String(written.length)} files.`);
+  if (kept.length) log(`Kept ${String(kept.length)} files you already had (compare them with the pack when you like):\n  ${kept.join("\n  ")}`);
+  log("\nNext:");
+  const steps = ["Fill the product rules in AGENTS.md and the folder map in docs/ARCHITECTURE.md."];
+  if (!a.docsOnly) {
+    steps.push("npx @pruszynskia/factory doctor          checks tools, agent logins and the project");
+    if (a.chat !== "none") steps.push(`npx @pruszynskia/factory chat ${a.chat}     connects ${a.chat} (tokens go to the keychain)`);
+    steps.push("npx @pruszynskia/factory run --issue N   one ticket, start to finish");
+    steps.push("npx @pruszynskia/factory service install runs the factory in the background");
+  }
+  steps.forEach((s, i) => log(`  ${String(i + 1)}. ${s}`));
+}

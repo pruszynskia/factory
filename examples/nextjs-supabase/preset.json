@@ -1,0 +1,7 @@
+{
+  "name": "nextjs-supabase",
+  "description": "Next.js on pnpm with a local Supabase stack, Vitest, Playwright and pgTAP",
+  "check": "pnpm check",
+  "test": "pnpm test",
+  "install": "pnpm install --frozen-lockfile"
+}

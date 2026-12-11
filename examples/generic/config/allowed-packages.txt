@@ -1,0 +1,2 @@
+# Packages an agent may add. One per line; trailing * is a glob (e.g. @types/*).
+# Anything else: the ticket goes to "stuck" and you decide.

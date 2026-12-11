@@ -1,0 +1,5 @@
+{
+  "name": "generic",
+  "description": "Any stack: you give the install, check and test commands",
+  "questions": ["install", "check", "test"]
+}

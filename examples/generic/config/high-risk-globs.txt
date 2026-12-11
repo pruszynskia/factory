@@ -1,0 +1,7 @@
+# A ticket touching any of these paths is upgraded to risk:high (needs your review, never auto-merged).
+# Shell glob syntax; * also matches /.
+*migration*
+*auth*
+*billing*
+*payment*
+*webhook*
