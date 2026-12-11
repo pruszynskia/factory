@@ -1,0 +1,12 @@
+node_modules/
+.factory/
+*.log
+.env*
+!.env.example
+# files a factory session leaves in a worktree
+.review.json
+.review-reply.md
+.pr-body.md
+.factory-blocked.md
+.rescue.json
+.playwright-mcp/

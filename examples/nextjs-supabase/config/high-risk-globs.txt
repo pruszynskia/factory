@@ -1,0 +1,13 @@
+# A ticket touching any of these paths is upgraded to risk:high (needs your review, never auto-merged).
+# Shell glob syntax; * also matches /.
+supabase/migrations/*
+supabase/tests/*
+supabase/functions/*
+src/features/auth/*
+src/features/billing/*
+src/features/retention/*
+src/lib/logger*
+src/lib/supabase/*
+src/middleware.ts
+*payment*
+*webhook*

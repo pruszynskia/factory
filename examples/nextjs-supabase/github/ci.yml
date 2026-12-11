@@ -1,0 +1,34 @@
+# Example CI for a Next.js + Supabase project that runs the same gates as the factory.
+# Copy to .github/workflows/ci.yml in your project. The engine path assumes the factory is vendored at engine/.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # gates.sh diffs against the base commit
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: supabase/setup-cli@v1
+      - run: pnpm install --frozen-lockfile
+      # Started in the background: gates.sh runs the static checks meanwhile and waits for STACK_READY_FILE.
+      - name: supabase start (background)
+        run: nohup bash -c 'supabase start -x studio,imgproxy; touch "$RUNNER_TEMP/supabase-started"' >"$RUNNER_TEMP/supabase-start.log" 2>&1 &
+      # REQUIRE_STACK makes a missing stack fail, not skip.
+      - run: engine/gates.sh "$BASE"
+        env:
+          REQUIRE_STACK: "1"
+          STACK_READY_FILE: ${{ runner.temp }}/supabase-started
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+          GATES_E2E: ${{ github.event_name == 'pull_request' && 'high' || 'none' }}
