@@ -158,4 +158,15 @@ cat "$ROOT/log"`;
     expect(out).toContain("build 3");
     expect(out).not.toContain("refine");
   });
+  it("the end line counts a resumed ticket that finished, and not one that got stuck", () => {
+    const c = setup();
+    mkdirSync(c.root, { recursive: true });
+    const resumed = `${harness(6).replace("cmd_run --issue 3", "").replace(/cmd_run --max 6/, "")}
+mkdir -p "$STATE/tickets"; echo '{"status":"active"}' >"$STATE/tickets/3.json"
+do_ticket(){ echo '{"status":"done"}' >"$STATE/tickets/$1.json"; return 0; }
+cmd_run --issue 3 2>&1`;
+    expect(sh(c, resumed).out).toContain("run finished: 1 ticket(s) built in this run");
+    const stuck = resumed.replace("return 0; }\ncmd_run", "return 30; }\ncmd_run");
+    expect(sh(setup(), stuck).out).toContain("run finished: 0 ticket(s) built in this run");
+  });
 });
