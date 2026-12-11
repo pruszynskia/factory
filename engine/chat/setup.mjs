@@ -4,23 +4,13 @@
 import { stdin, stdout } from "node:process";
 import { createInterface } from "node:readline/promises";
 import { getSecret, setSecret } from "./secrets.mjs";
+import { botName, handle, slackManifest } from "./name.mjs";
 import { slack, telegram } from "./transports.mjs";
 
 const which = process.argv[2];
+const name = botName();
 const log = (s) => stdout.write(`${s}\n`);
 
-export const SLACK_MANIFEST = {
-  display_information: { name: "Factory", description: "Runs and reports the issue factory" },
-  features: { bot_user: { display_name: "factory", always_online: true } },
-  oauth_config: { scopes: { bot: ["chat:write", "channels:history", "groups:history", "im:history"] } },
-  settings: {
-    event_subscriptions: { bot_events: ["message.channels", "message.groups", "message.im"] },
-    interactivity: { is_enabled: true },
-    socket_mode_enabled: true,
-    org_deploy_enabled: false,
-    token_rotation_enabled: false,
-  },
-};
 
 async function ask(rl, q, { secret = false, def = "" } = {}) {
   if (!secret) return (await rl.question(`${q}${def ? ` [${def}]` : ""}: `)).trim() || def;
@@ -45,11 +35,11 @@ async function main() {
   const rl = createInterface({ input: stdin, output: stdout });
   try {
     if (which === "slack") {
-      log("1. https://api.slack.com/apps > Create New App > From a manifest, pick the workspace, paste:\n");
-      log(JSON.stringify(SLACK_MANIFEST, null, 2));
+      log(`1. https://api.slack.com/apps > Create New App > From a manifest, pick the workspace, paste (one app per project; this one is "${name}", change it with FACTORY_CHAT_NAME in factory.env):\n`);
+      log(JSON.stringify(slackManifest(name), null, 2));
       log("\n2. Install it to the workspace. Copy the Bot User OAuth Token (xoxb-...) from OAuth & Permissions.");
       log("3. Basic Information > App-Level Tokens > Generate, scope connections:write. Copy it (xapp-...).");
-      log("4. Invite the bot to a channel (/invite @factory), or use its DM. Channel id: channel details, at the bottom.");
+      log(`4. Make a channel such as #${handle(name)}, invite the bot (/invite @${handle(name)}), or use its DM. Channel id: channel details, at the bottom.`);
       log("5. Your member id: your profile > ... > Copy member ID.\n");
       for (const [key, q, secret, re] of [
         ["slack-bot-token", "Bot token (xoxb-...)", true, /^xoxb-/],
@@ -62,7 +52,7 @@ async function main() {
         log(`saved as ${setSecret(key, v)}`);
       }
     } else {
-      log("1. In Telegram, message @BotFather: /newbot, pick a name, copy the token.");
+      log(`1. In Telegram, message @BotFather: /newbot, name it "${name}", pick a username, copy the token.`);
       const token = await ask(rl, "Bot token", { secret: true });
       if (!/^\d+:[\w-]+$/.test(token)) throw new Error("that does not look like a bot token");
       log(`saved as ${setSecret("telegram-token", token)}`);
@@ -80,7 +70,7 @@ async function main() {
   }
   const t = which === "slack" ? slack() : telegram();
   if (!t) throw new Error("the keychain did not return the tokens just saved");
-  await t.send(`✅ The factory can reach you on ${which}. Send help for the commands.`);
+  await t.send(`✅ ${name} can reach you on ${which}. Send help for the commands.`);
   log(`\nSent a test message. Set FACTORY_CHAT=${which} in .factory/config/factory.env, then:`);
   const pm = (process.env.npm_config_user_agent ?? "").split("/")[0];
   const run = { pnpm: "pnpm dlx", yarn: "yarn dlx", bun: "bunx" }[pm] ?? "npx";

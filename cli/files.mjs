@@ -80,6 +80,8 @@ export function factoryEnv(a) {
     "",
     `# Chat: slack | telegram | none (factory chat <name> stores the tokens in the OS keychain, never here)`,
     `FACTORY_CHAT=${a.chat}`,
+    "# The bot's name in Slack and Telegram; default \"<Project> Factory\" from the project name, one Slack app per project",
+    "# FACTORY_CHAT_NAME=",
   );
   return `${lines.join("\n")}\n`;
 }

@@ -200,3 +200,25 @@ describe("slack socket mode", () => {
     expect(seen).toEqual([{ text: "status", replied: undefined }, { text: "drop AC3", replied: "📝 BRIEF READY #12 Logo" }, { button: "approve:12" }]);
   });
 });
+
+describe("bot name", () => {
+  // @ts-expect-error plain ESM module without types
+  const load = async () => (await import("../engine/chat/name.mjs")) as { botName: (e: object, p: string) => string; handle: (n: string) => string; slackManifest: (n: string) => { display_information: { name: string }; features: { bot_user: { display_name: string } } } };
+  it("is '<Project> Factory' from the project name, acronyms in capitals", async () => {
+    const { botName } = await load();
+    expect(botName({}, "recruiter-os")).toBe("Recruiter OS Factory");
+    expect(botName({}, "my_shop")).toBe("My Shop Factory");
+    expect(botName({}, "invoice-factory")).toBe("Invoice Factory");
+  });
+  it("FACTORY_CHAT_NAME wins", async () => {
+    const { botName } = await load();
+    expect(botName({ FACTORY_CHAT_NAME: "Shop Bot" }, "recruiter-os")).toBe("Shop Bot");
+  });
+  it("the Slack manifest carries the name and a matching handle, so two projects get two apps", async () => {
+    const { slackManifest } = await load();
+    const m = slackManifest("Recruiter OS Factory");
+    expect(m.display_information.name).toBe("Recruiter OS Factory");
+    expect(m.features.bot_user.display_name).toBe("recruiter-os-factory");
+    expect(slackManifest("Other App Factory").features.bot_user.display_name).toBe("other-app-factory");
+  });
+});
