@@ -1,6 +1,9 @@
 # factory module: state files, locks, auth, docker, preflight. Sourced by factory.sh, never run on its own.
 # ---- helpers
 log(){ printf '%s %s\n' "$(date '+%F %T')" "$*" | tee -a "$STATE/logs/factory.log" >&2; }
+# chat buttons: issue_btn N = an "Open #N" link button; BTN_FIX = the usual answers to an alert
+issue_btn(){ printf '["🔗 Open #%s","https://github.com/%s/issues/%s"]' "$1" "$REPO" "$1"; }
+BTN_RED='[["📊 Status","cmd:status"],["⏯ Resume","cmd:resume"]]'
 notify(){ node "$SCRIPTS/chat/notify.mjs" "$@" >/dev/null 2>&1 || true; }
 now(){ date +%s; }
 # digest_note <kind> <text> [issue]: something the owner reads once a day (the digest), not a message now

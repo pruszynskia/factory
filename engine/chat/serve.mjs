@@ -15,9 +15,10 @@ await chat.listen(async (msg) => {
   try {
     answer = handle(msg);
   } catch (e) {
-    answer = `error: ${e instanceof Error ? e.message : String(e)}`;
+    answer = { text: `error: ${e instanceof Error ? e.message : String(e)}`, buttons: [["☰ Menu", "menu"]] };
   }
   if (!answer) return;
-  const id = await chat.send(answer, undefined, msg.replyTo ?? msg.thread).catch(() => "");
+  if (typeof answer === "string") answer = { text: answer };
+  const id = await chat.send(answer.text, answer.buttons, msg.replyTo ?? msg.thread, { keyboard: answer.keyboard }).catch(() => "");
   if (id && msg.thread) remember(id, msg.thread);
 });

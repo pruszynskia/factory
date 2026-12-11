@@ -76,7 +76,8 @@ ask_run(){
   if [ "$(git -C "$dir" rev-parse HEAD)" != "$before" ]; then
     git -C "$dir" push -q -u origin "$branch" >/dev/null 2>&1 || reply="$reply${NL}${NL}⚠️ Committed, but the push of $branch failed."
     if [ -n "$n" ]; then
-      reply="$reply${NL}${NL}Pushed to $branch. Send 'unstack $n' to let the factory carry on from here."
+      reply="$reply${NL}${NL}Pushed to $branch. Tap Retry (or send 'unstack $n') to let the factory carry on from here."
+      CHAT_BUTTONS="[[\"🔁 Retry #$n\",\"unstack:$n\"],$(issue_btn "$n")]"
     else
       base="$(git -C "$dir" merge-base origin/main HEAD)"
       if ask_gates "$dir" "$base" "$STATE/logs/gates-${branch//\//-}.log"; then gates="✅ gates passed"; else gates="❌ gates failed: $(grep '^FAIL' "$STATE/logs/gates-${branch//\//-}.log" | head -n 3 | tr '\n' ' ')"; fi
@@ -88,7 +89,7 @@ ask_run(){
         [ -n "$pr" ] && { convo_set "$key" pr "$pr"; gh pr edit "$pr" -R "$REPO" --add-label needs-human-review >/dev/null 2>&1; }
       fi
       reply="$reply${NL}${NL}${pr:+PR #$pr · }$gates"
-      [ -n "$pr" ] && CHAT_BUTTONS="[[\"Merge PR #$pr\",\"mergepr:$pr\"]]"
+      [ -n "$pr" ] && CHAT_BUTTONS="[[\"🔀 Merge PR #$pr\",\"mergepr:$pr\"],[\"🔗 Open PR #$pr\",\"https://github.com/$REPO/pull/$pr\"]]"
     fi
   fi
   chat_reply "$key" "$reply"

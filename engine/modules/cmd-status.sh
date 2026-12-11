@@ -83,3 +83,17 @@ cmd_prep(){   # dry run of the pre-flight: no Claude session
 }
 cmd_answer(){ local t; t="$(cat)"; rm -f "$STATE/briefs/$1.fails";gh issue comment "$1" -R "$REPO" --body "Owner answer: $t" >/dev/null && gh issue edit "$1" -R "$REPO" --remove-label needs-info >/dev/null && echo "#$1 answer recorded"; }
 
+# ---- pick KIND: up to 8 "N<TAB>title" lines for the chat's ticket pickers
+cmd_pick(){
+  local l='"\(.number)\t\(.title|sub(" \\(agent\\)";"")|.[0:48])"'
+  case "${1:-}" in
+    approve) gh issue list -R "$REPO" --state open --label brief-ready --limit 8 --json number,title --jq ".[]|$l";;
+    answer)  gh issue list -R "$REPO" --state open --label needs-info --limit 8 --json number,title --jq ".[]|$l";;
+    unstack) gh issue list -R "$REPO" --state open --label agent:stuck --limit 8 --json number,title --jq ".[]|$l";;
+    merge)   gh pr list -R "$REPO" --state open --label needs-human-review --limit 8 --json number,title --jq ".[]|$l";;
+    run)     ready_issues | awk -F'\t' '$1!="" && $2==0{print $1"\t"substr($3,1,48)}' | head -n 8;;
+    revert)  gh pr list -R "$REPO" --state merged --limit 30 --json title,headRefName \
+               --jq '.[]|select(.headRefName|test("^agent/[0-9]+$"))|"\(.headRefName|ltrimstr("agent/"))\t\(.title|.[0:48])"' | head -n 6;;
+    *) echo "usage: pick approve|answer|unstack|merge|run|revert" >&2; return 2;;
+  esac
+}

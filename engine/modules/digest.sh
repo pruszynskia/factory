@@ -33,7 +33,7 @@ digest_text(){
 }
 cmd_digest(){ digest_text | head -n 12; }
 send_digest(){
-  notify "$(cmd_digest)"
+  notify --buttons "[[\"📋 Queue\",\"cmd:queue\"],[\"▶️ Run all\",\"cmd:run\"],[\"☰ Menu\",\"menu\"]]" "$(cmd_digest)"
   : >"$STATE/digest-events.jsonl"; now >"$STATE/digest.last"; date +%F >"$STATE/digest.date"
 }
 

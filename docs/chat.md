@@ -23,6 +23,25 @@ project keeps its own tokens (`<PROJECT_NAME>-slack-...` in the keychain). A fre
 In CI or a container, env vars win over the keychain: `FACTORY_SLACK_BOT_TOKEN`, `FACTORY_SLACK_APP_TOKEN`,
 `FACTORY_SLACK_CHANNEL`, `FACTORY_SLACK_USER`, `FACTORY_TELEGRAM_TOKEN`, `FACTORY_TELEGRAM_CHAT`.
 
+## Buttons
+
+The chat is click first. Typing or dictating is only needed for your own words: changes to a brief, answers to
+questions, a hint, or a request to the agent.
+
+- **Menu.** Send `menu` (or tap ☰ Menu under any answer). On Slack, `/<bot-name>` opens it from any channel, and
+  `/<bot-name> status` runs a command. On Telegram, `/start` also puts ☰ Menu, 📊 Status, ▶️ Run and ⏸ Pause keys
+  under the text box (send `keyboard` to get them back).
+- **Pickers.** Run one…, Approve…, Answer…, Stuck…, Merge PR… and Revert… list the tickets that fit, one button each.
+  A stuck ticket offers Retry, Ask the agent to fix it, and Open. A PR offers Merge (only when green) and Open.
+- **Alerts carry their answers.** A brief: Approve, Needs changes, Open. Questions: Accept all proposals, Answer
+  myself, Open. A stuck ticket: Retry, Ask the agent to fix it, Open. Main red or self-heal failed: Status, Resume.
+  The daily digest: Queue, Run, Menu. An agent PR: Merge, Open.
+- **Ask first.** Revert and Stop show Yes / Cancel before they act.
+
+Existing Slack app: the slash command needs the new manifest. Run `factory chat manifest`, paste it in the app's
+settings under App Manifest, save, and reinstall the app when Slack asks (it adds the `commands` scope). Buttons
+work without this.
+
 ## What you can send
 
 | Message | Does |
@@ -31,14 +50,15 @@ In CI or a container, env vars win over the keychain: `FACTORY_SLACK_BOT_TOKEN`,
 | `run` / `run 12` | starts a run (or one ticket) in the background |
 | `refine` | writes the next briefs |
 | `approve 12`, `revert 12`, `unstack 12 <hint>` | as the engine commands |
-| `pause`, `resume`, `stop` | as the engine commands |
+| `pause`, `resume`, `stop` | as the engine commands (`stop` and `revert` ask first) |
+| `menu`, `help` | the button menu |
 | a reply to a brief | sends your changes to that brief |
 | a reply to a questions message | sends your answers |
 | a reply to a stuck alert | gives the ticket your hint and retries it |
 | `merge 12` | merges PR 12 once its checks are green |
 | anything else | goes to the project's agent (below) |
 
-Buttons on briefs and questions (Approve, Needs changes, Accept all proposals) do the same with one tap.
+Every one of these is also a button: see above.
 On Slack, reply in the message's thread.
 
 ## Talk to the agent

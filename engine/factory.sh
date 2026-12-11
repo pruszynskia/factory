@@ -10,6 +10,7 @@
 #   factory.sh release                     owner only, in a terminal: db push, then move the `release` branch (production) to main
 #   factory.sh chat slack|telegram | chat-serve   connect a chat (tokens to the keychain); run the chat bot
 #   factory.sh ask --thread KEY --file F | mergepr N   the chat agent (free text from Slack/Telegram); merge a green PR
+#   factory.sh pick approve|answer|unstack|merge|run|revert   tickets for the chat's pickers (N<TAB>title)
 #   factory.sh prep N                      dry run: rebase, env files, local database for ticket N, no Claude session
 set -uo pipefail
 
@@ -43,7 +44,7 @@ proj_path
 : "${FACTORY_AGENT:=claude}" "${CLAUDE_QUOTA:=auto}" "${MAX_AGENT_MINUTES_DAY:=0}" "${FACTORY_CHAT:=auto}"   # agents: modules/agent.sh; Claude plan pacing: modules/claude-quota.sh
 : "${REVIEW_BUDGET_USD:=5}" "${REVIEW_AGENT_LINES:=800}"
 : "${AUTO_APPROVE:=1}" "${REFINE_BATCH:=3}" "${REFINE_PER_RUN:=8}" "${AUDIT_EVERY_HOURS:=24}" "${AUDIT_MAX_NEW:=5}"
-export FACTORY_CHAT PROJECT_NAME; [ -z "${FACTORY_CHAT_NAME:-}" ] || export FACTORY_CHAT_NAME
+export FACTORY_CHAT PROJECT_NAME REPO; [ -z "${FACTORY_CHAT_NAME:-}" ] || export FACTORY_CHAT_NAME
 export FACTORY_RUN=1 FACTORY_ROOT="$ROOT" FACTORY_STATE="$STATE" FACTORY_ENGINE="$SCRIPTS"
 NL=$'\n'
 REFINED_N=0; REFINE_LAST=0
@@ -85,6 +86,7 @@ case "$cmd" in
   resume) cmd_resume;; canrun) cmd_canrun;; release) cmd_release;;
   stop) touch "$STATE/STOP"; echo "will stop after the current ticket";;
   digest) cmd_digest;;
+  pick) cmd_pick "${1:-}";;
   chat) exec node "$SCRIPTS/chat/setup.mjs" "$@";;
   chat-serve) exec node "$SCRIPTS/chat/serve.mjs";;
   ask) cmd_ask "$@";;

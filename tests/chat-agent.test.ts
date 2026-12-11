@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { gitEnv, setup, sh, ticket, type Ctx } from "./harness";
+import { fixture, gitEnv, setup, sh, ticket, type Ctx } from "./harness";
 
 // factory.sh ask: free text from the chat runs the agent with write access, on a chat/<id> branch or a ticket's branch.
 const git = (cwd: string, ...a: string[]) => execFileSync("git", a, { cwd, env: gitEnv, encoding: "utf8" }).trim();
@@ -51,7 +51,7 @@ describe("chat agent", () => {
     ask(c, "200.1", "please fix the typo in a.txt");
     const r = replies(c);
     expect(r).toContain("PR #77");
-    expect(r).toContain('BUTTONS:[["Merge PR #77","mergepr:77"]]');
+    expect(r).toContain('BUTTONS:[["🔀 Merge PR #77","mergepr:77"],["🔗 Open PR #77","https://github.com/');
     const branch = git(join(c.dir, "origin.git"), "branch", "--list", "chat/*").replace("*", "").trim();
     expect(branch).toMatch(/^chat\/\d{8}-\d{6}$/);
   });
@@ -70,7 +70,7 @@ describe("chat agent", () => {
     ticket(c, 7, { status: "stuck" });
     ask(c, "400.1", "fix #7 so the test passes");
     expect(agentCalls(c)[0].split("|")[0]).toBe(c.wt(7));
-    expect(replies(c)).toContain("Pushed to agent/7. Send 'unstack 7'");
+    expect(replies(c)).toContain("Pushed to agent/7. Tap Retry");
     expect(git(join(c.dir, "origin.git"), "log", "--oneline", "agent/7")).toContain("fix: the thing");
   });
   it("one message at a time per thread", () => {
@@ -100,5 +100,18 @@ describe("mergepr", () => {
     expect(sh(c, `${gh([{ name: "ci", conclusion: "FAILURE" }])}\ncmd_mergepr 5`).out).toContain("not ready: ci");
     expect(existsSync(join(c.dir, "merged"))).toBe(false);
     expect(sh(c, `${gh([{ name: "ci", conclusion: "SUCCESS" }])}\ncmd_mergepr 5`).out).toContain("PR #5 merged");
+  });
+});
+
+describe("pick (the chat's ticket pickers)", () => {
+  it("lists N<TAB>title for briefs, stuck tickets and merged factory PRs; refuses an unknown kind", () => {
+    const c = setup();
+    fixture(c, "list-brief-ready", [{ number: 12, title: "Add logo (agent)" }]);
+    fixture(c, "list-agent:stuck", [{ number: 7, title: "Fix login" }]);
+    fixture(c, "prs-", [{ title: "feat: logo", headRefName: "agent/12" }, { title: "chat fix", headRefName: "chat/1" }]);
+    expect(sh(c, "cmd_pick approve").out.trim()).toBe("12\tAdd logo");
+    expect(sh(c, "cmd_pick unstack").out.trim()).toBe("7\tFix login");
+    expect(sh(c, "cmd_pick revert").out.trim()).toBe("12\tfeat: logo");
+    expect(sh(c, "cmd_pick nope; echo rc=$?").out).toContain("rc=2");
   });
 });

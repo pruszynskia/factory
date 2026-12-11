@@ -8,7 +8,7 @@ mark_stuck(){
   gh issue comment "$n" -R "$REPO" --body "🤖 factory: stuck (attempt $((att+1)) of $((STUCK_MAX_ATTEMPTS+1))). $why. Branch: agent/$n" >/dev/null 2>&1
   git -C "$(wt_of "$n")" push -q -u origin "agent/$n" >/dev/null 2>&1 || true
   if [ "$att" -ge "$STUCK_MAX_ATTEMPTS" ]; then   # out of retries: the owner's now. The reply flow of this message sends the answer to the ticket
-    tset "$n" final 1; notify "⚠️ #$n stuck: $why"
+    tset "$n" final 1; notify --buttons "[[\"🔁 Retry\",\"unstack:$n\"],[\"🛠 Ask the agent to fix it\",\"fix:$n\"],$(issue_btn "$n")]" "⚠️ #$n stuck: $why${NL}Tap Retry, ask the agent to fix it, or reply with a hint."
   else digest_note stuck "#$n stuck, will be retried (attempt $((att+1))/$((STUCK_MAX_ATTEMPTS+1))): $why" "$n"; fi
 }
 waiting(){ tset "$1" status waiting; digest_note waiting "#$1 PR #$(tget "$1" pr) waits for you: $2" "$1"; }

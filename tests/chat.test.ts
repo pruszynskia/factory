@@ -7,7 +7,9 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain ESM module without types
-import { handle, HELP } from "../engine/chat/commands.mjs";
+import { handle, HELP, MENU } from "../engine/chat/commands.mjs";
+// @ts-expect-error plain ESM module without types
+import { rowsOf } from "../engine/chat/transports.mjs";
 
 // The chat layer: one set of commands, two transports (Slack, Telegram), tokens from the keychain or env.
 type Call = { args: string[]; stdin?: string };
@@ -21,7 +23,10 @@ function fake(rc = 0) {
     detach: (args: string[]) => detached.push(args),
   };
 }
-const h = (msg: object, f = fake()) => handle(msg, f) as string;
+type Reply = { text: string; buttons: (string[] | string[][])[]; keyboard?: string[][] } | null;
+const r = (msg: object, f = fake()) => handle(msg, f) as Reply;
+const h = (msg: object, f = fake()) => r(msg, f)?.text ?? "";
+const data = (x: Reply) => (x?.buttons ?? []).flatMap((b) => (Array.isArray(b[0]) ? (b as string[][]).map((p) => p[1]) : [b[1] as string]));
 
 describe("chat commands", () => {
   it("runs simple commands, with or without a slash or a bot mention", () => {
@@ -66,6 +71,67 @@ describe("chat commands", () => {
     expect(f.calls.at(-1)?.stdin).toBe("ok");
     expect(h({ button: "changes:12" }, f)).toContain("Reply to the brief");
     expect(h({ button: "approve:x" }, f)).toBe("");
+  });
+});
+
+describe("click first", () => {
+  const picks = (out: string) => {
+    const f = fake();
+    f.run = (args: string[], stdin?: string) => (f.calls.push({ args, stdin }), { rc: 0, out: args[0] === "pick" ? out : `ran ${args.join(" ")}` });
+    return f;
+  };
+  it("menu, /start and the keyboard's emoji buttons open the menu; /start also sets the keyboard", () => {
+    expect(data(r({ text: "menu" }))).toContain("cmd:status");
+    expect(r({ text: "menu" })?.keyboard).toBeUndefined();
+    expect(r({ text: "/start" })?.keyboard?.flat()).toContain("☰ Menu");
+    expect(r({ text: "☰ Menu" })?.buttons).toEqual(MENU);
+    expect(r({ button: "menu" })?.buttons).toEqual(MENU);
+    const f = fake();
+    expect(h({ text: "📊 Status" }, f)).toBe("ran status");
+    expect(h({ text: "⏸ Pause" }, f)).toBe("ran pause");
+  });
+  it("every menu button does something, and every answer offers the menu", () => {
+    for (const d of (MENU as string[][][]).flat().map((b) => b[1])) expect(r({ button: d }, picks("")), d).not.toBeNull();
+    expect(data(r({ text: "status" }))).toEqual(["cmd:queue", "cmd:run", "menu"]);
+    expect(data(r({ button: "approve:3" }))).toContain("menu");
+  });
+  it("pickers list the tickets as buttons, one per row, and say so when there are none", () => {
+    const f = picks("12\tAdd logo\n13\tFix login\nbad line");
+    const x = r({ button: "pick:approve" }, f);
+    expect(f.calls[0].args).toEqual(["pick", "approve"]);
+    expect(x?.buttons.slice(0, 2)).toEqual([[["#12 Add logo", "approve:12"]], [["#13 Fix login", "approve:13"]]]);
+    expect(data(r({ button: "pick:unstack" }, picks("7\tX")))).toEqual(["s:7", "menu"]);
+    expect(data(r({ button: "pick:merge" }, picks("40\tY")))).toEqual(["pr:40", "menu"]);
+    expect(h({ button: "pick:run" }, picks(""))).toBe("No ticket is ready to build.");
+    expect(r({ button: "pick:nope" }, picks(""))).toBeNull();
+  });
+  it("a stuck ticket offers Retry and Ask the agent; the agent gets a fix request in the background", () => {
+    process.env.FACTORY_STATE = mkdtempSync(join(tmpdir(), "chat-"));
+    expect(data(r({ button: "s:7" }))).toEqual(["unstack:7", "fix:7", "menu"]);
+    const f = fake();
+    expect(h({ button: "fix:7", thread: "55" }, f)).toContain("On it");
+    expect(readFileSync(f.detached[0][4], "utf8")).toContain("Ticket #7 is stuck");
+  });
+  it("revert and stop ask first; Cancel does nothing", () => {
+    const f = fake();
+    expect(data(r({ text: "revert 12" }, f))).toEqual(["yes:revert:12", "no"]);
+    expect(data(r({ button: "revert:12" }, f))).toEqual(["yes:revert:12", "no"]);
+    expect(data(r({ text: "stop" }, f))).toEqual(["yes:stop", "no"]);
+    expect(f.calls).toEqual([]);
+    h({ button: "yes:revert:12" }, f);
+    h({ button: "yes:stop" }, f);
+    expect(h({ button: "no" }, f)).toBe("Cancelled.");
+    expect(f.calls.map((c) => c.args)).toEqual([["revert", "12"], ["stop"]]);
+    expect(r({ button: "yes:revert:x" }, f)).toBeNull();
+  });
+  it("links open GitHub when REPO is known", () => {
+    process.env.REPO = "o/r";
+    expect(data(r({ button: "pr:40" }))).toEqual(["mergepr:40", "https://github.com/o/r/pull/40", "menu"]);
+    delete process.env.REPO;
+  });
+  it("buttons pack into rows; explicit rows stay as they are", () => {
+    expect(rowsOf([["a", "1"], ["b", "2"], ["c", "3"], ["d", "4"]])).toEqual([[["a", "1"], ["b", "2"], ["c", "3"]], [["d", "4"]]]);
+    expect(rowsOf([["a", "1"], [["b", "2"]], ["c", "3"]])).toEqual([[["a", "1"]], [["b", "2"]], [["c", "3"]]]);
   });
 });
 

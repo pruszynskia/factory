@@ -50,12 +50,12 @@ verify_main(){
   [ $rc -eq 2 ] && { verify_env_fail "$n" "$VERIFY_WHY"; return 0; }
   if [ -z "$mc" ]; then
     auto_pause red "#$n: main is red after the merge and the merge commit is unknown"
-    notify "🚨 #$n: main is red after the merge of PR #$pr, and its merge commit could not be found, so nothing was reverted. Revert it by hand, then: factory resume. Log: $lg"
+    notify --buttons "$BTN_RED" "🚨 #$n: main is red after the merge of PR #$pr, and its merge commit could not be found, so nothing was reverted. Revert it by hand, then: factory resume. Log: $lg"
     return 1
   fi
   if ! ( cd "$v" && git fetch -q origin main && git checkout -q --detach origin/main && git revert --no-edit "$mc" && git push -q origin HEAD:main ) >>"$lg" 2>&1; then
     auto_pause red "#$n: main is red after the merge and the revert failed"
-    notify "🚨 #$n: main is red after the merge of PR #$pr, and the automatic revert failed. Revert $mc by hand, then: factory resume. Log: $lg"
+    notify --buttons "$BTN_RED" "🚨 #$n: main is red after the merge of PR #$pr, and the automatic revert failed. Revert $mc by hand, then: factory resume. Log: $lg"
     return 1
   fi
   log "#$n main broke after the merge of PR #$pr: reverted $mc"
@@ -67,7 +67,7 @@ verify_main(){
   proj_install "$v" >>"$lg" 2>&1
   main_green "$v" "$mc^" "$lg"; rc=$?
   if [ $rc -eq 0 ]; then digest_note reverted "#$n: main broke after the merge of PR #$pr; reverted, main is green again, bug issue open" "$n"
-  else auto_pause red "#$n: the merge of PR #$pr was reverted but main is still not green"; notify "🚨 #$n: the merge of PR #$pr was reverted, but main is still not green (${VERIFY_WHY:-gates failed}). Factory paused. Log: $lg"; fi
+  else auto_pause red "#$n: the merge of PR #$pr was reverted but main is still not green"; notify --buttons "$BTN_RED" "🚨 #$n: the merge of PR #$pr was reverted, but main is still not green (${VERIFY_WHY:-gates failed}). Factory paused. Log: $lg"; fi
   return 1
 }
 

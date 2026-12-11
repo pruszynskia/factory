@@ -58,7 +58,7 @@ heal_tick(){
   set -- ${HEAL_BACKOFF:-900 3600 14400}; b="${!att:-$3}"   # the third wait repeats
   jq -n --argjson a "$att" --argjson n "$(( $(now) + b ))" '{attempts:$a,next:$n}' >"$STATE/heal.json"
   log "heal_env failed (attempt $att): next try in $((b/60)) min"
-  [ "$att" -ne 3 ] || notify "🩺 The factory could not heal itself after 3 tries: $(pause_reason). Fix it, then: factory resume"
+  [ "$att" -ne 3 ] || notify --buttons "$BTN_RED" "🩺 The factory could not heal itself after 3 tries: $(pause_reason). Fix it, then: factory resume"
   return 1
 }
 # on AC power, a detached caffeinate keeps the Mac awake until the pause ends, so the tick can resume the run

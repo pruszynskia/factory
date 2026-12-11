@@ -198,8 +198,13 @@ describe("/revert N refusals", () => {
       "A run is in progress",
     );
   });
-  it("AC8: the bot and the dispatcher know /revert N", () => {
-    expect(readFileSync(resolve("engine/chat/commands.mjs"), "utf8")).toContain('["approve", "revert"]');
+  it("AC8: the bot and the dispatcher know /revert N", async () => {
+    const { handle } = (await import("../engine/chat/commands.mjs")) as { handle: (m: object, f: object) => { buttons: string[][][] } };
+    const calls: string[][] = [];
+    const f = { run: (a: string[]) => (calls.push(a), { rc: 0, out: "ok" }), detach: () => {} };
+    expect(handle({ text: "revert 12" }, f).buttons[0][0][1]).toBe("yes:revert:12");   // asks first
+    handle({ button: "yes:revert:12" }, f);
+    expect(calls).toEqual([["revert", "12"]]);
     expect(factorySource()).toContain("approve|changes|answer|unstack|prep|revert)");
   });
   it("AC8: a revert the owner asked for is not counted by the circuit breaker", () => {
