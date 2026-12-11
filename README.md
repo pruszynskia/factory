@@ -79,7 +79,7 @@ flowchart TD
   E -->|green, low risk| M[Merge]
   E -->|green, risky paths| H[Waits for your merge]
   M --> V{Main still green?}
-  V -->|no| R[Revert, pause, alert]
+  V -->|no| R[Revert, reopen, file a bug]
   V -->|yes| Done((done))
   F -.->|still failing| Res[Rescuer: one deeper attempt] -.->|still failing| S[Stuck: alert to you]
 ```
@@ -129,6 +129,78 @@ npx @pruszynskia/factory service install # then it runs every 15 minutes
 
 Only want the skills? `npx skills add pruszynskia/factory`, or in Claude Code
 `/plugin marketplace add pruszynskia/factory`.
+
+## Commands
+
+Run each one as `npx @pruszynskia/factory <command>` (or `pnpm dlx` / `yarn dlx`) in the project's folder.
+
+### Set up and maintain
+
+| Command | What it does |
+|---|---|
+| `init` | Asks which agent runs the factory, the stack, the commands and the chat, then installs the engine, docs, skills and settings. `--yes` takes the defaults and flags |
+| `doctor` | Checks the tools, each agent's login and the project's commands, and says what is missing |
+| `agents` | Shows which agent runs each role (refine, implement, fix, review, PR, rescue) |
+| `service install` / `uninstall` / `status` | Runs the factory in the background: a tick every 15 minutes (launchd on macOS, systemd on Linux), plus the chat bot when a chat is set up |
+| `chat slack` / `chat telegram` | Connects a chat: walks you through the bot, keeps the tokens in the OS keychain, sends a test message |
+| `update [--pr]` | Brings the engine, docs and skills to the newest version; files you edited get the new version beside them as `.factory-new`. `--pr` opens a pull request |
+| `uninstall` | Removes the background service and the engine; your docs, skills and settings stay |
+
+### Run and watch
+
+| Command | What it does |
+|---|---|
+| `run` | Works the queue: builds approved tickets in order, refines new issues when nothing is approved, stops at the daily cap |
+| `run --issue N` | Builds one ticket, start to finish |
+| `refine` | Turns new issues into briefs with numbered acceptance criteria, without building anything |
+| `status` | What is running, each ticket's state and why it stopped (`--all` includes finished ones) |
+| `queue` | What is building now, what is next, and everything waiting for you: briefs, questions, stuck tickets, PRs |
+| `report` | The latest run report |
+| `digest` | Today's summary: merged, stuck, waiting for you (the tick also sends it to the chat once a day) |
+| `limits` | Claude plan usage and pacing (only when a role runs on Claude) |
+| `pause` / `resume` / `stop` | Start no new tickets / carry on / finish the current ticket, then stop |
+
+### Answer the factory
+
+| Command | What it does |
+|---|---|
+| `approve N` | Approves the brief for issue N, so it joins the build queue |
+| `changes N` | Sends the brief back to the Refiner with your notes (text on stdin) |
+| `answer N` | Answers the Refiner's questions on issue N (text on stdin; `ok` accepts every proposal) |
+| `unstack N` | Puts a stuck ticket back in the queue, with your hint as a comment (text on stdin) |
+| `revert N` | Reverts the merged PR of issue N and reopens it |
+| `prep N` | Dry run of a ticket's setup (worktree, install, environment) without an agent session |
+
+### From Slack or Telegram
+
+The chat bot answers you only, in your project's channel. Send a word, tap a button, or reply to a message:
+
+| You send | It does |
+|---|---|
+| `status`, `queue`, `agents`, `limits`, `report`, `digest` | Shows it |
+| `run` / `run 12` | Starts a run (or one ticket) in the background |
+| `refine` | Writes the next briefs |
+| `approve 12`, `revert 12`, `unstack 12 <hint>` | Same as the commands above |
+| `pause`, `resume`, `stop` | Same as the commands above |
+| Approve / Needs changes buttons on a brief | Approves it, or asks you what to change |
+| Accept all proposals / Answer myself buttons on questions | Accepts the Refiner's proposals, or waits for your reply |
+| A reply to a brief, a questions message or a stuck alert | Sends your text as changes, answers or a hint |
+
+## A typical run
+
+1. **You file an issue.** One line is enough: "Add CSV export to the report page".
+2. **Refine.** When a run finds nothing approved to build (or you send `refine`), the Refiner reads your docs and the issue and rewrites it as a brief: goal, scope, risk, and acceptance criteria AC1, AC2, ... Questions it cannot answer come to your chat with a proposed answer for each; tap **Accept all proposals** or reply.
+3. **Approve.** A brief that passes the checks is approved on its own (`AUTO_APPROVE=1`); otherwise it comes to your chat with **Approve** and **Needs changes** buttons. Approved issues get `ready-for-agent` and wait in issue-number order.
+4. **Claim.** The factory takes the next ticket, labels it `agent:working`, creates a git worktree on branch `agent/N` and runs the install command there.
+5. **Implement.** The Implementer (your chosen agent) builds it test-first, with a test named after each AC.
+6. **Gates.** Outside the agent: no secrets, no switched-off tests, every AC covered by a test that fails without the change, only allowed packages, and the project's check and test commands. A failure goes to the Fixer, then the gates run again.
+7. **Review.** A fresh session, optionally on another agent, reviews the diff against the brief. Blocking findings go to the Fixer and come back for a re-review.
+8. **Pull request.** The factory writes the PR description (what changed, how each AC is proven, risk) and opens it; the issue gets `agent:pr-open`.
+9. **Merge.** Green CI merges it. A PR that touches a risky path (`high-risk-globs.txt`) waits for you, with a note in the chat and the digest.
+10. **Check main.** After the merge, the gates run on main. If main is red, the factory reverts the merge, reopens the issue and files a bug; the digest tells you. If main is still red after the revert, it pauses and alerts you at once.
+11. **Next ticket.** The run goes on until the queue is empty or the daily cap is hit. In the evening the digest lists what merged, what is stuck and what waits for you.
+
+If a ticket keeps failing, the Rescuer makes one deeper attempt. If that fails too, the issue gets `agent:stuck` and the reason comes to your chat. Reply with a hint, or send `unstack N`, and it goes back in the queue.
 
 ## Design decisions
 
