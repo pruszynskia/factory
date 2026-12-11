@@ -19,6 +19,8 @@ WT_BASE="$(dirname "$ROOT")/$(basename "$ROOT")-wt"
 mkdir -p "$STATE/logs" "$STATE/reports" "$STATE/briefs" "$STATE/tickets" "$STATE/issues"
 # the project profile (project.env, hooks.sh, gates.sh, ac.sh) and its config; see docs/project-profile.md
 PROJ="${FACTORY_PROJECT:-$SCRIPTS/project}"; CONF="${FACTORY_CONFIG:-$SCRIPTS/config}"
+# installed by init: the engine in .factory/engine, the profile beside it in .factory/project and .factory/config
+[ -d "$PROJ" ] || PROJ="$SCRIPTS/../project"; [ -d "$CONF" ] || CONF="$SCRIPTS/../config"
 export FACTORY_PROJECT="$PROJ" FACTORY_CONFIG="$CONF"
 [ -f "$CONF/factory.env" ] && . "$CONF/factory.env"
 . "$PROJ/project.env"

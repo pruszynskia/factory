@@ -10,6 +10,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/lib.sh"
 PROJ="${FACTORY_PROJECT:-$HERE/project}"; CONF="${FACTORY_CONFIG:-$HERE/config}"
+[ -d "$PROJ" ] || PROJ="$HERE/../project"; [ -d "$CONF" ] || CONF="$HERE/../config"
 . "$PROJ/project.env"
 ALLOW="$CONF/allowed-packages.txt"
 GLOBS="$CONF/high-risk-globs.txt"

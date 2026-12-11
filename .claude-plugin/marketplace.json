@@ -1,0 +1,11 @@
+{
+  "name": "factory",
+  "owner": { "name": "Andrzej Pruszyński", "url": "https://github.com/pruszynskia" },
+  "plugins": [
+    {
+      "name": "factory",
+      "source": "./",
+      "description": "Skills for issue-driven work with coding agents: brief, split, implement, review, PR, ship, and the issue factory."
+    }
+  ]
+}

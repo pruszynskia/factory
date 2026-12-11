@@ -1,0 +1,10 @@
+{
+  "name": "factory",
+  "description": "Skills for issue-driven work with coding agents: write a brief, split a ticket, implement, review, write the PR, ship, and drive the issue factory.",
+  "version": "0.1.0",
+  "author": { "name": "Andrzej Pruszyński", "url": "https://github.com/pruszynskia" },
+  "homepage": "https://github.com/pruszynskia/factory",
+  "repository": "https://github.com/pruszynskia/factory",
+  "license": "MIT",
+  "skills": ["./pack/skills/"]
+}

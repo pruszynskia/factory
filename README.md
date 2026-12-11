@@ -15,12 +15,25 @@ Turns GitHub issues into reviewed, tested, merged pull requests, with any coding
 
 Each role runs on the coding agent you choose: for example Claude Code implements and GitHub Copilot reviews.
 
+## Install
+
+```sh
+cd your-repo
+npx @pruszynskia/factory init      # pick the agent: Claude Code, Copilot CLI or OpenCode
+npx @pruszynskia/factory doctor
+npx @pruszynskia/factory run --issue 12
+```
+
+Details, flags and what each file is for: [docs/install.md](docs/install.md).
+
 ## Layout
 
 | Path | What it is |
 |---|---|
 | `engine/` | The factory itself (bash and a little Python), the same for every project |
-| `examples/nextjs-supabase/` | A complete project profile: the example the tests run against |
+| `examples/` | Project profiles `init` starts from: `generic` (any stack) and `nextjs-supabase` (the one the tests run against) |
+| `bin/`, `cli/` | The `npx` entry: `init`, `update`, `service`, and everything else forwarded to the engine |
+| `.claude-plugin/` | Claude Code plugin and marketplace files for the skills |
 | `engine/agents/` | One adapter per coding agent: Claude Code, GitHub Copilot CLI, OpenCode |
 | `pack/` | Docs and skills every project gets: `AGENTS.md`, coding standards, review guide, 10 skills |
 | `docs/docs-pack.md` | What the pack holds and which agent reads what |
