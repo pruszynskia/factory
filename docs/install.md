@@ -18,6 +18,7 @@ npx @pruszynskia/factory init
 | Stack | `--preset generic\|nextjs-supabase` | guessed from the repo |
 | Install, check and test commands (generic) | `--install`, `--check`, `--test` | guessed from `package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml` |
 | Chat | `--chat none\|slack\|telegram` | `none` |
+| Docs and skills pack | `--pack all\|skills\|none` | `all` |
 | Install the factory too, or docs and skills only? | `--factory yes\|no` | yes |
 
 `npx @pruszynskia/factory init --yes --agent copilot` answers everything from flags and defaults.

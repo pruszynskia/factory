@@ -10,7 +10,9 @@ export const SKILL_DIRS = { claude: ".claude/skills", copilot: ".agents/skills",
 export function managedFiles(a) {
   const out = [];
   const pack = join(PKG, "pack");
+  const which = a.pack ?? "all"; // all | skills (an existing project keeps its own docs) | none
   for (const f of walk(pack)) {
+    if (which === "none" || (which === "skills" && !f.startsWith("skills/"))) continue;
     if (f === "CLAUDE.md" && !a.skillAgents.includes("claude")) continue;
     const dest = f.startsWith("skills/") ? `.agents/${f}` : f;
     out.push([dest, fill(readFileSync(join(pack, f), "utf8"), a.vars)]);
