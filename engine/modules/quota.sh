@@ -1,5 +1,5 @@
-# factory module: quota handling, self-heal, run_claude. Sourced by factory.sh, never run on its own.
-# ---- quota handling
+# factory module: pauses and self-heal. Sourced by factory.sh, never run on its own.
+# ---- pauses (a usage limit, the daily budget, a broken environment)
 paused_now(){
   [ -f "$STATE/paused.json" ] || return 1
   local u; u="$(jq -r .until "$STATE/paused.json" 2>/dev/null)"
@@ -70,43 +70,22 @@ keep_awake(){
   nohup caffeinate -i -t "$secs" >/dev/null 2>&1 &
   echo $! >"$pf"
 }
+# quota_gate: 0 = a new session may start. The agent-agnostic daily budget always applies; the Claude plan pacing is an
+# add-on (modules/claude-quota.sh) that is on while some role runs on claude. 1 = paused (set_pause was called).
 quota_gate(){
-  local out rc
-  out="$(python3 "$HERE/quota.py" check --cap5 "$CAP_5H" --cap7 "$CAP_7D" --day-budget "$DAY_BUDGET_7D" --state "$STATE" 2>>"$STATE/logs/quota.log")"; rc=$?
-  case $rc in
-    10) set_pause "$out" "5-hour window above ${CAP_5H}%"; return 1;;
-    11) set_pause "$out" "weekly limit above ${CAP_7D}%"; return 1;;
-    12) set_pause "$out" "today's budget of ${DAY_BUDGET_7D} points of the weekly limit is used"; return 1;;
-  esac
-  return 0
-}
-limit_hit(){
-  local o="$1"
-  { jq -e '.is_error == true' "$o" >/dev/null 2>&1 || ! jq -e . "$o" >/dev/null 2>&1; } || return 1
-  cat "$o" "$o.err" 2>/dev/null | grep -qiE 'usage limit|limit reached|hit your limit|limit will reset|resets? (at|in) |5-hour|weekly limit'
-}
-pause_for_limit(){
-  local until; until="$(cat "$LAST_OUT" "$LAST_OUT.err" 2>/dev/null | python3 "$HERE/quota.py" parse-limit)"
-  set_pause "$until" "limit reached during #$1 ($2)"
-}
-record_run(){
-  local cost; cost="$(jq -r '.total_cost_usd // 0' "$LAST_OUT" 2>/dev/null)"; [ -n "$cost" ] || cost=0
-  local denied; denied="$(jq -c '[.permission_denials[]?|.tool_name+((.tool_input.command // "")|if .=="" then "" else " "+.[0:80] end)]|unique' "$LAST_OUT" 2>/dev/null)"; [ -n "$denied" ] || denied='[]'
-  jq -nc --arg t "$(now)" --arg n "$1" --arg s "$2" --arg c "$cost" --argjson d "$denied" '{ts:($t|tonumber),ticket:$n,stage:$s,est_cost_usd:($c|tonumber),denied:$d}' >>"$STATE/runs.jsonl"
+  budget_gate || return 1
+  claude_quota_on || return 0
+  claude_quota_gate
 }
 
-# run_claude <dir> <session-id> <model> <timeout-s> <allowed> <prompt> [resume]
-run_claude(){
-  local dir="$1" sid="$2" model="$3" tmo="$4" allowed="$5" prompt="$6" resume="${7:-}" out sidflag
-  out="$STATE/logs/claude-$(date +%s)-$$-$RANDOM.json"
-  if [ -n "$resume" ]; then sidflag="--resume"; else sidflag="--session-id"; fi
-  local deny="$DENY" mcp=()
-  [ -n "${MCP_CFG:-}" ] && { deny="$DENY_UI"; mcp=(--mcp-config "$MCP_CFG"); }
-  ( cd "$dir" && MCP_TIMEOUT=60000 MCP_TOOL_TIMEOUT=120000 with_timeout "$tmo" claude -p "$prompt" "$sidflag" "$sid" --model "$model" \
-      --permission-mode dontAsk --allowedTools "$allowed" --disallowedTools "$deny" ${FACTORY_EFFORT:+--effort "$FACTORY_EFFORT"} \
-      --strict-mcp-config ${mcp[@]+"${mcp[@]}"} --output-format json </dev/null ) >"$out" 2>"$out.err"
-  local rc=$?
-  LAST_OUT="$out"
-  return $rc
+# budget_gate: MAX_AGENT_MINUTES_DAY caps the agent time all roles spend in one calendar day (0 = off). Ticket count per
+# day is MAX_TICKETS_DAY (cmd_run). Both work the same for every agent, whatever its plan counts.
+budget_gate(){
+  [ "${MAX_AGENT_MINUTES_DAY:-0}" -gt 0 ] 2>/dev/null || return 0
+  local start used; start="$(day_start)"
+  used="$(jq -s --argjson s "$start" '[.[]|select(.ts >= $s)|.secs // 0]|add // 0' "$STATE/runs.jsonl" 2>/dev/null)"; [ -n "$used" ] || used=0
+  [ "$used" -lt $(( MAX_AGENT_MINUTES_DAY * 60 )) ] && return 0
+  set_pause "$(( start + 86400 + 300 ))" "today's agent time of ${MAX_AGENT_MINUTES_DAY} min is used"; return 1
 }
-
+# day_start: epoch of today's local midnight
+day_start(){ local h m s; read -r h m s <<<"$(date '+%H %M %S')"; echo $(( $(now) - 10#$h*3600 - 10#$m*60 - 10#$s )); }

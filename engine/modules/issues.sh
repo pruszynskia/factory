@@ -94,7 +94,7 @@ resolve_new_outs(){
 refine_tags(){
   local n="$1" sid="$2" out="$3" res
   if [ -n "$(out_untagged <"$out")" ]; then
-    run_claude "$ROOT" "$sid" "$MODEL_IMPL" 600 "$ALLOW_REFINE" "Every bullet under 'Out (not in this ticket)' in .factory/briefs/$n.md must end with #N (an existing issue; check 'gh issue list'), (v1.1), (backlog) or (new: <title without parentheses>), at most 3 (new:). Fix the file. Final line: RESULT: READY" 1
+    AGENT_ROLE=refine run_agent "$ROOT" "$sid" "$MODEL_IMPL" 600 "$ALLOW_REFINE" "Every bullet under 'Out (not in this ticket)' in .factory/briefs/$n.md must end with #N (an existing issue; check 'gh issue list'), (v1.1), (backlog) or (new: <title without parentheses>), at most 3 (new:). Fix the file. Final line: RESULT: READY" 1
     record_run "$n" refine
     if limit_hit "$LAST_OUT"; then pause_for_limit "$n" refine; return 20; fi
     res="$(jq -r '.result // ""' "$LAST_OUT" 2>/dev/null)"
@@ -126,7 +126,7 @@ run_audit(){
     gh issue list -R "$REPO" --state all --limit 1000 --json body --jq '.[]|(.body // "")|scan("<!-- factory:audit ([^ ]+) -->")|.[0]' 2>/dev/null </dev/null
   } >"$in"
   sid="$(newid)"
-  run_claude "$ROOT" "$sid" "$MODEL_IMPL" 900 "$ALLOW_AUDIT" "You audit whether the backlog matches the product. Read .factory/audit-input.md. $PROJECT_AUDIT_WORDS, check with Grep/Glob that the code exists ($PROJECT_CODE_DIRS) and that an issue (open, or closed and delivered) covers it. Report only gaps: nothing in the code AND no open issue covers it. Skip anything in an issue marked CLOSED:not_planned, anything in an issue's Out list that names a tracker, and every audit key already used. At most $AUDIT_MAX_NEW. Write .factory/audit.json as a JSON array [{\"key\":\"short-kebab-slug\",\"title\":\"imperative issue title\",\"feature\":\"the FEATURES/INDEX line\",\"evidence\":\"that line plus the paths you searched\"}], or [] when there are no gaps. Write it with the Write tool using exactly the relative path .factory/audit.json (an absolute path is blocked by a guard hook). No other output."; rc=$?
+  AGENT_ROLE=audit run_agent "$ROOT" "$sid" "$MODEL_IMPL" 900 "$ALLOW_AUDIT" "You audit whether the backlog matches the product. Read .factory/audit-input.md. $PROJECT_AUDIT_WORDS, check with Grep/Glob that the code exists ($PROJECT_CODE_DIRS) and that an issue (open, or closed and delivered) covers it. Report only gaps: nothing in the code AND no open issue covers it. Skip anything in an issue marked CLOSED:not_planned, anything in an issue's Out list that names a tracker, and every audit key already used. At most $AUDIT_MAX_NEW. Write .factory/audit.json as a JSON array [{\"key\":\"short-kebab-slug\",\"title\":\"imperative issue title\",\"feature\":\"the FEATURES/INDEX line\",\"evidence\":\"that line plus the paths you searched\"}], or [] when there are no gaps. Write it with the Write tool using exactly the relative path .factory/audit.json (an absolute path is blocked by a guard hook). No other output."; rc=$?
   record_run audit audit
   if limit_hit "$LAST_OUT"; then pause_for_limit audit audit; return 20; fi
   jq -e 'type=="array"' "$aj" >/dev/null 2>&1 || { log "audit: no usable audit.json (rc=$rc)"; return 1; }

@@ -36,32 +36,6 @@ acquire_lock(){
 }
 release_lock(){ ui_down; rm -rf "$STATE/lock"; }
 
-load_auth(){
-  unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN   # an API key would bill the API: never use it here
-  if [ "${FACTORY_AUTH:-login}" = token ]; then
-    if [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then
-      CLAUDE_CODE_OAUTH_TOKEN="$(security find-generic-password -s "$PROJECT_NAME-claude-token" -w 2>/dev/null)" || true
-    fi
-    [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ] || { log "FACTORY_AUTH=token but no token in Keychain ($PROJECT_NAME-claude-token)"; return 1; }
-    export CLAUDE_CODE_OAUTH_TOKEN
-  else
-    unset CLAUDE_CODE_OAUTH_TOKEN                 # use the normal Claude login (Pro plan)
-  fi
-}
-
-auth_probe(){   # one tiny Haiku call: catches a rejected login before any issue is touched
-  local o="$STATE/logs/auth-probe.json"
-  ( cd "$ROOT" && with_timeout 90 claude -p "Reply with exactly: OK" --model "$MODEL_LIGHT" --permission-mode dontAsk \
-      --allowedTools "Read" --strict-mcp-config --output-format json </dev/null ) >"$o" 2>/dev/null
-  jq -e '.is_error == false' "$o" >/dev/null 2>&1 && return 0
-  LAST_OUT="$o"
-  if limit_hit "$o"; then pause_for_limit probe auth; return 1; fi
-  if grep -qiE 'authenticate|401|invalid' "$o" 2>/dev/null; then
-    log "Claude auth rejected"; notify "🔑 Factory: Claude login rejected. Open Claude Code once to sign in again (or re-run claude setup-token and set FACTORY_AUTH=token)."; return 1
-  fi
-  return 0
-}
-
 ensure_docker(){
   proj_uses_docker || return 0
   if ! docker info >/dev/null 2>&1; then
@@ -73,11 +47,11 @@ ensure_docker(){
 }
 
 preflight(){
-  local c; for c in gh jq git python3 perl uuidgen claude $PROJECT_TOOLS; do command -v "$c" >/dev/null || { log "missing tool: $c"; return 1; }; done
+  local c; for c in gh jq git python3 perl uuidgen $PROJECT_TOOLS; do command -v "$c" >/dev/null || { log "missing tool: $c"; return 1; }; done
   proj_tools_ok || return 1
-  load_auth || return 1
-  quota_gate || return 2   # before the probe: a full window costs no Claude call. 2 = quota pause, not a failure
-  auth_probe || return 1
+  agents_ready || return 1   # each agent in use: its CLI is installed and its login loads
+  quota_gate || return 2     # before the probes: a full window costs no call. 2 = quota pause, not a failure
+  agents_probe || return 1
   gh auth status >/dev/null 2>&1 || { log "gh is not logged in"; return 1; }
   proj_ready || return 1
   ensure_docker || return 1

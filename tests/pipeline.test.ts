@@ -175,7 +175,7 @@ describe("verify_main", () => {
 
 describe("Opus-first recovery", () => {
   const stub = (c: Ctx) =>
-    `run_claude_ui(){ echo "$1 model=$5 effort=\${FACTORY_EFFORT:-}" >>"${c.dir}/m"; return 0; }; LAST_OUT=/dev/null; record_run(){ :; }; limit_hit(){ return 1; }`;
+    `run_agent_ui(){ echo "$1 model=$5 effort=\${FACTORY_EFFORT:-}" >>"${c.dir}/m"; return 0; }; LAST_OUT=/dev/null; record_run(){ :; }; limit_hit(){ return 1; }`;
   it("first implement uses the implement model; a resumed implement and the fixer start on Opus", () => {
     const c = setup();
     ticket(c, 3, { status: "active" });

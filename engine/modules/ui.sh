@@ -34,14 +34,14 @@ ui_suffix(){   # <ticket> <role: implement|review>
   printf '%s' " Follow 'Browser verification' in docs/CODING_STANDARDS.md."
   [ "$role" = review ] && printf '%s' " Reviewer: a mismatch with the design in copy, structure, tokens or 44px targets is a blocking [ac] item; name the screenshot file in its failing scenario. The browser is the one exception to the no-commands rule."
 }
-# run_claude_ui <ticket> <role> <dir> <sid> <model> <timeout-s> <allowed> <prompt> [resume]: browser only when the ticket is flagged ui=1.
+# run_agent_ui <ticket> <role> <dir> <sid> <model> <timeout-s> <allowed> <prompt> [resume]: browser only when the ticket is flagged ui=1.
 # Every session gets E2E_PORT (playwright.config.ts): the ticket's own UI server, or a free port for Playwright's webServer.
-run_claude_ui(){
+run_agent_ui(){
   local n="$1" role="$2" dir="$3" sid="$4" model="$5" tmo="$6" allowed="$7" prompt="$8" resume="${9:-}" rc shots
   export FACTORY_ISSUE="$n" FACTORY_STATE="$STATE"   # the Stop hook runs the AC-coverage check with these
   if [ "$(tget "$n" ui)" = 1 ] && ui_up "$n" "$dir"; then
     rm -rf "$dir/.playwright-mcp"
-    E2E_PORT="$UI_APP_PORT" run_claude "$dir" "$sid" "$model" "$tmo" "$allowed,$PW_TOOLS" "$prompt${NL}$(ui_suffix "$n" "$role")" "$resume"; rc=$?
+    AGENT_ROLE="${AGENT_ROLE:-$role}" E2E_PORT="$UI_APP_PORT" run_agent "$dir" "$sid" "$model" "$tmo" "$allowed,$PW_TOOLS" "$prompt${NL}$(ui_suffix "$n" "$role")" "$resume"; rc=$?
     mkdir -p "$STATE/shots/$n"; cp -R "$dir/.playwright-mcp/." "$STATE/shots/$n/" 2>/dev/null
     shots="$(find "$dir/.playwright-mcp" -name '*.png' 2>/dev/null | wc -l | tr -d ' ')"
     log "#$n $role: browser: $shots screenshots in .factory/shots/$n"
@@ -50,7 +50,7 @@ run_claude_ui(){
   else
     # Playwright starts this worktree's own server on a port nothing else holds, never another checkout's on 3100
     local p; p="$(free_port "$E2E_PORT_BASE")" || p=""
-    E2E_PORT="$p" run_claude "$dir" "$sid" "$model" "$tmo" "$allowed" "$prompt" "$resume"; rc=$?
+    AGENT_ROLE="${AGENT_ROLE:-$role}" E2E_PORT="$p" run_agent "$dir" "$sid" "$model" "$tmo" "$allowed" "$prompt" "$resume"; rc=$?
     [ -z "$p" ] || lsof -ti "tcp:$p" 2>/dev/null | xargs kill 2>/dev/null
   fi
   return $rc

@@ -43,7 +43,7 @@ cmd_status(){
     reason="$(tget "$n" reason | head -n 1 | cut -c1-80)"; pr="$(tget "$n" pr)"
     echo "  #$n $(tget "$n" title | cut -c1-40) [$st]${pr:+ PR:$pr}$closed${reason:+ - $reason}"; done
   [ "$all" = 1 ] || echo "  ($hidden done/abandoned hidden: status --all)"
-  python3 "$HERE/quota.py" show 2>/dev/null
+  if claude_quota_on; then python3 "$SCRIPTS/quota.py" show 2>/dev/null; fi
 }
 queue_block(){   # title, lines, all, [print "none" when empty]
   local c

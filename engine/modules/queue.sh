@@ -31,7 +31,7 @@ accepted(){   # <issue> <kind> <text>
 auto_answer(){
   local n="$1" sid="$2" out="$3" rc res qs
   qs="$(open_questions <"$out")"
-  run_claude "$ROOT" "$sid" "$MODEL_IMPL" 1200 "$ALLOW_REFINE" "The owner accepts every Proposal under 'Open questions' of .factory/briefs/$n.md. Edit that file: add a section '## Assumptions (auto-accepted)' that lists each question with the accepted proposal ('Q: ... -> accepted: ...'); replace the content of '## Open questions' with 'none'; change Goal, Scope and the acceptance criteria wherever an accepted answer changes them. Ask nothing more and write no split file. Keep every other rule for briefs. End with exactly one line: RESULT: READY." 1; rc=$?
+  AGENT_ROLE=refine run_agent "$ROOT" "$sid" "$MODEL_IMPL" 1200 "$ALLOW_REFINE" "The owner accepts every Proposal under 'Open questions' of .factory/briefs/$n.md. Edit that file: add a section '## Assumptions (auto-accepted)' that lists each question with the accepted proposal ('Q: ... -> accepted: ...'); replace the content of '## Open questions' with 'none'; change Goal, Scope and the acceptance criteria wherever an accepted answer changes them. Ask nothing more and write no split file. Keep every other rule for briefs. End with exactly one line: RESULT: READY." 1; rc=$?
   record_run "$n" refine
   if limit_hit "$LAST_OUT"; then pause_for_limit "$n" refine; return 20; fi
   res="$(jq -r '.result // ""' "$LAST_OUT" 2>/dev/null)"

@@ -92,8 +92,8 @@ review_session(){
   local n="$1" wt="$2" stage="$3" model="$4" prompt="$5" allow="$6" sid resume="" rc bad nudged=""
   sid="$(newid)"; rm -f "$wt/.review.json"
   while :; do
-    if [ "$stage" = review ] && [ -z "$resume" ]; then run_claude_ui "$n" review "$wt" "$sid" "$model" "$REVIEW_TIMEOUT" "$allow" "$prompt"
-    else run_claude "$wt" "$sid" "$model" "$REVIEW_TIMEOUT" "$allow" "$prompt" "$resume"; fi; rc=$?
+    if [ "$stage" = review ] && [ -z "$resume" ]; then AGENT_ROLE=review run_agent_ui "$n" review "$wt" "$sid" "$model" "$REVIEW_TIMEOUT" "$allow" "$prompt"
+    else AGENT_ROLE="$stage" run_agent "$wt" "$sid" "$model" "$REVIEW_TIMEOUT" "$allow" "$prompt" "$resume"; fi; rc=$?
     record_run "$n" "$stage"
     if limit_hit "$LAST_OUT"; then pause_for_limit "$n" "$stage"; return 20; fi
     if [ $rc -ne 0 ] && [ -z "$resume" ] && [ "$model" != "$MODEL_REVIEW" ]; then log "model $model failed, falling back to $MODEL_REVIEW"; model="$MODEL_REVIEW"; sid="$(newid)"; continue; fi

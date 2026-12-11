@@ -28,7 +28,7 @@ const stub = (c: Ctx, verdict: unknown, opts: { commit?: boolean; raw?: string }
   if (verdict !== undefined) writeFileSync(join(c.dir, "verdict.json"), JSON.stringify(verdict));
   if (opts.raw !== undefined) writeFileSync(join(c.dir, "verdict.json"), opts.raw);
   return `quota_gate(){ return 0; }
-run_claude(){
+run_agent(){
   echo "$3|$4|$FACTORY_EFFORT|\${FACTORY_STOP_CHECKS:-unset}|$5" >>"${c.dir}/runs"
   LAST_OUT="${c.dir}/out.json"; echo '{"is_error":false,"total_cost_usd":0}' >"$LAST_OUT"
   ${opts.commit ? `echo fix >"$1/fix.txt"; git -C "$1" add fix.txt; git -C "$1" commit -q -m fix` : ":"}

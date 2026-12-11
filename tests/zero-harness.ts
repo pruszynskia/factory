@@ -13,7 +13,7 @@ export const withQuestions = (q: string, acs = 2) =>
  */
 const refiner = (c: Ctx) => `D="${c.dir}"
 newid(){ echo sid; }; record_run(){ :; }; limit_hit(){ return 1; }
-run_claude(){
+run_agent(){
   local k; k=$(( $(cat "$D/k" 2>/dev/null || echo 0) + 1 )); echo "$k" >"$D/k"
   echo "session $k resume=\${7:-} prompt=$6" >>"$D/log"
   mkdir -p "$STATE/briefs"

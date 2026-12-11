@@ -12,6 +12,7 @@ describe("factory scripts stay small", () => {
     const files = [
       ...readdirSync(DIR).filter((f) => f.endsWith(".sh")),
       ...readdirSync(join(DIR, "modules")).map((f) => `modules/${f}`),
+      ...readdirSync(join(DIR, "agents")).map((f) => `agents/${f}`),
     ];
     const big = files
       .map((f) => ({ f, n: codeLines(readFileSync(join(DIR, f), "utf8")) }))

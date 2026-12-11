@@ -28,9 +28,9 @@ function stale(c: Ctx, n: number, mainFile = "main.txt") {
   return wt;
 }
 
-/** run_claude stub: logs the prompt, optionally writes .factory-blocked.md on the first call, commits. */
+/** run_agent stub: logs the prompt, optionally writes .factory-blocked.md on the first call, commits. */
 const stub = (c: Ctx, blockFirst = false, moveMain = false) => `quota_gate(){ return 0; }
-run_claude(){
+run_agent(){
   local k=$(( $(cat "${c.dir}/k" 2>/dev/null || echo 0) + 1 )); echo $k >"${c.dir}/k"
   echo "$6" >"${c.dir}/prompt-$k"; ls "$1" >"${c.dir}/ls-$k"
   LAST_OUT="${c.dir}/out.json"; echo '{"is_error":false,"total_cost_usd":0}' >"$LAST_OUT"
