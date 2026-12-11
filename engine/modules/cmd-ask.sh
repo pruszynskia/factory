@@ -67,7 +67,7 @@ ask_run(){
   fi
   before="$(git -C "$dir" rev-parse HEAD)"
   log "chat: ${n:+#$n }$branch: $(printf '%s' "$text" | head -n 1 | cut -c1-80)"
-  AGENT_ROLE=chat run_agent "$dir" "$sid" "$MODEL_CHAT" "$CHAT_TIMEOUT" "$ALLOW_IMPL" "$(ask_prompt "$text" "$branch")" "$resume"; rc=$?
+  AGENT_ROLE=chat run_agent "$dir" "$sid" "$MODEL_CHAT" "$CHAT_TIMEOUT" "$ALLOW_CHAT" "$(ask_prompt "$text" "$branch")" "$resume"; rc=$?
   record_run "${n:-chat}" chat
   if limit_hit "$LAST_OUT"; then chat_reply "$key" "The ${LAST_AGENT} limit was reached; nothing more was done. Ask again later."; return 20; fi
   reply="$(jq -r '.result // empty' "$LAST_OUT" 2>/dev/null)"

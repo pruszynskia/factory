@@ -24,7 +24,7 @@ const STUBS = (c: Ctx) => `
 quota_gate(){ return 0; }; proj_install(){ :; }; with_timeout(){ shift; "$@"; }
 chat_reply(){ echo "REPLY[$1]\${CHAT_BUTTONS:+ BUTTONS:$CHAT_BUTTONS}: $(printf '%s' "$2" | scrub)" >>"${c.dir}/replies"; }
 run_agent(){
-  echo "$1|$2|$7" >>"${c.dir}/agent"; LAST_AGENT=claude; LAST_SECS=1; LAST_OUT="${c.dir}/out.json"
+  echo "$1|$2|$7" >>"${c.dir}/agent"; echo "$5" >"${c.dir}/allowed"; LAST_AGENT=claude; LAST_SECS=1; LAST_OUT="${c.dir}/out.json"
   if printf '%s' "$6" | grep -q 'fix'; then echo fixed >>"$1/a.txt"; git -C "$1" commit -qam "fix: the thing"; fi
   printf '{"is_error":false,"result":"Done. token xoxb-1234567890-abcdefghij","total_cost_usd":0}' >"$LAST_OUT"; return 0
 }
@@ -78,6 +78,13 @@ describe("chat agent", () => {
     sh(c, 'mkdir -p "$STATE/chat/convo/500.1.lock"');
     ask(c, "500.1", "anything");
     expect(replies(c)).toContain("Still working on your last message");
+  });
+  it("can read issues, PRs and CI with gh, but not merge, close or push", () => {
+    const c = repo();
+    ask(c, "100.9", "which tickets are open?");
+    const allowed = readFileSync(join(c.dir, "allowed"), "utf8");
+    for (const t of ["Bash(gh issue list*)", "Bash(gh pr view*)", "Bash(gh pr checks*)", "Bash(gh run view*)"]) expect(allowed).toContain(t);
+    expect(allowed).not.toMatch(/gh pr merge|gh issue close|git push|gh api/);
   });
   it("rejects a thread key that could leave the chat folder", () => {
     const c = repo();
