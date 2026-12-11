@@ -71,8 +71,9 @@ Chat sessions count toward `MAX_AGENT_MINUTES_DAY` and the plan limits, like eve
 
 - The bot answers one person only: the Slack member id or Telegram chat id you set up. Everyone else is ignored.
 - It runs fixed `factory.sh` commands with argument lists, never a shell; issue numbers must be digits.
-- Free text reaches the agent through a private file (mode 600), never a command line. The agent has the same
-  tool allowlist and guardrail hooks as the implementer.
+- Free text reaches the agent through a private file (mode 600), never a command line. The agent has the
+  implementer's tools and guardrail hooks, plus read-only `gh` look-ups (issues, PRs, checks, runs). It cannot
+  merge, close issues, push or call `gh api`; the factory pushes and opens the PR for it.
 - Agent changes always go through a branch and a PR; the gates run before the PR opens and CI runs on it.
 - Replies and PR bodies are scrubbed of token shapes (Slack, GitHub, OpenAI-style, AWS, Telegram, private keys)
   and of the project's own `PROJECT_SECRET_RE` before they are sent.
