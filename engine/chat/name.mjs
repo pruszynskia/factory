@@ -21,8 +21,12 @@ export const handle = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").r
 export function slackManifest(name = botName()) {
   return {
     display_information: { name: name.slice(0, 35), description: `Runs and reports the issue factory for ${name.replace(/ Factory$/, "")}` },
-    features: { bot_user: { display_name: handle(name), always_online: true } },
-    oauth_config: { scopes: { bot: ["chat:write", "channels:history", "groups:history", "im:history"] } },
+    features: {
+      bot_user: { display_name: handle(name), always_online: true },
+      // /<handle> opens the menu; /<handle> status runs a command
+      slash_commands: [{ command: `/${handle(name).slice(0, 31)}`, description: "Open the factory menu", usage_hint: "[status | queue | run | …]", should_escape: false }],
+    },
+    oauth_config: { scopes: { bot: ["chat:write", "channels:history", "groups:history", "im:history", "commands"] } },
     settings: {
       event_subscriptions: { bot_events: ["message.channels", "message.groups", "message.im"] },
       interactivity: { is_enabled: true },

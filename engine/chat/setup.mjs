@@ -24,8 +24,13 @@ async function ask(rl, q, { secret = false, def = "" } = {}) {
 }
 
 async function main() {
+  if (which === "manifest") {
+    // an existing app: Slack app settings > App Manifest, paste this, save, then reinstall the app when Slack asks
+    log(JSON.stringify(slackManifest(name), null, 2));
+    return;
+  }
   if (which !== "slack" && which !== "telegram") {
-    log("Usage: factory chat slack | telegram");
+    log("Usage: factory chat slack | telegram | manifest");
     process.exit(2);
   }
   if (!stdin.isTTY) {

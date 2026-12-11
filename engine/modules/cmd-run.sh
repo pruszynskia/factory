@@ -20,7 +20,7 @@ cmd_run(){
   paused_now && { log "quota pause active: the run is saved"; return 0; }
   preflight; rc=$?
   [ $rc -eq 2 ] && return 0   # quota pause: set_pause already said so, the run stays saved
-  [ $rc -eq 0 ] || { notify "❌ Factory preflight failed, see $STATE/logs/factory.log"; return 1; }
+  [ $rc -eq 0 ] || { notify --buttons "[[\"📊 Status\",\"cmd:status\"]]" "❌ Factory preflight failed, see $STATE/logs/factory.log"; return 1; }
   REFINED_N=0
   sweep_waiting; close_done_parents
   requeue_waiting "$only"; [ $? -eq 20 ] && return 0

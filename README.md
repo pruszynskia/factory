@@ -172,10 +172,14 @@ Run each one as `npx @pruszynskia/factory <command>` (or `pnpm dlx` / `yarn dlx`
 | `prep N` | Dry run of a ticket's setup (worktree, install, environment) without an agent session |
 | `ask --thread KEY --file F` | Runs the chat agent on your message (the chat bot calls this; see below) |
 | `mergepr N` | Squash-merges PR N, only when every check on it is green |
+| `pick KIND` | Lists tickets for the chat's pickers (`approve`, `answer`, `unstack`, `merge`, `run`, `revert`) |
 
 ### From Slack or Telegram
 
-The chat bot answers you only, in your project's channel. Send a word, tap a button, or reply to a message:
+The chat bot answers you only, in your project's channel. It is built for tapping: send `menu` (on Slack also
+`/<bot-name>`, on Telegram the ☰ Menu key under the text box) and everything is a button, including pickers that
+list the tickets to approve, run, retry, merge or revert. Every answer and alert carries the next buttons, and revert
+and stop ask before they act. Typing works too:
 
 | You send | It does |
 |---|---|
@@ -183,7 +187,8 @@ The chat bot answers you only, in your project's channel. Send a word, tap a but
 | `run` / `run 12` | Starts a run (or one ticket) in the background |
 | `refine` | Writes the next briefs |
 | `approve 12`, `revert 12`, `unstack 12 <hint>` | Same as the commands above |
-| `pause`, `resume`, `stop` | Same as the commands above |
+| `pause`, `resume`, `stop` | Same as the commands above (`stop` and `revert` ask first) |
+| `menu` | The button menu (see [docs/chat.md](docs/chat.md#buttons)) |
 | Approve / Needs changes buttons on a brief | Approves it, or asks you what to change |
 | Accept all proposals / Answer myself buttons on questions | Accepts the Refiner's proposals, or waits for your reply |
 | A reply to a brief, a questions message or a stuck alert | Sends your text as changes, answers or a hint |
@@ -194,8 +199,8 @@ The chat bot answers you only, in your project's channel. Send a word, tap a but
 "why is #12 stuck?" or "fix the failing lint on main". It answers in the same thread, and later messages in that
 thread continue the same session. A question just gets an answer. If it changes code, it works on its own
 `chat/<time>` branch, runs the gates and opens a PR with a Merge button; nothing is merged until you tap it. Name a
-stuck ticket (`fix #12 ...`) and it works on that ticket's branch, then you send `unstack 12` to let the factory carry
-on. See [docs/chat.md](docs/chat.md#talk-to-the-agent).
+stuck ticket (`fix #12 ...`, or tap "Ask the agent to fix it" on the stuck alert) and it works on that ticket's
+branch, then you tap Retry to let the factory carry on. See [docs/chat.md](docs/chat.md#talk-to-the-agent).
 
 ## A typical run
 

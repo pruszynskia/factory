@@ -33,12 +33,12 @@ refine_one(){
     # chat brief capped at 1000 chars incl. footer
     [ ${#msg} -gt $((1000-${#foot})) ] && msg="${msg:0:$((1000-${#foot}-1))}…"
     if [ "$auto" = 1 ]; then cmd_approve "$n" >/dev/null; digest_note approved "#$n auto-approved: $(gh issue view "$n" -R "$REPO" --json title --jq .title 2>/dev/null)" "$n"
-    else notify --buttons "[[\"Approve\",\"approve:$n\"],[\"Needs changes\",\"changes:$n\"]]" "$msg$foot"; fi
+    else notify --buttons "[[\"✅ Approve\",\"approve:$n\"],[\"✏️ Needs changes\",\"changes:$n\"],$(issue_btn "$n")]" "$msg$foot"; fi
   elif [ -s "$out" ] && echo "$res" | grep -q 'RESULT: QUESTIONS'; then
     qs="$(sed -n '/^## Open questions/,/^## /p' "$out" | head -n 40)"
     gh issue comment "$n" -R "$REPO" --body "🤖 factory: questions before this can be built:${NL}${NL}$qs" >/dev/null
     gh issue edit "$n" -R "$REPO" --add-label needs-info >/dev/null
-    notify --buttons "[[\"Accept all proposals\",\"ok:$n\"],[\"Answer myself\",\"answer:$n\"]]" "❓ QUESTIONS #$n${NL}$qs${NL}Tap Accept all proposals, or reply to this message with your answers."
+    notify --buttons "[[\"👍 Accept all proposals\",\"ok:$n\"],[\"✍️ Answer myself\",\"answer:$n\"],$(issue_btn "$n")]" "❓ QUESTIONS #$n${NL}$qs${NL}Tap Accept all proposals, or reply to this message with your answers."
   else
     failed=1
   fi
