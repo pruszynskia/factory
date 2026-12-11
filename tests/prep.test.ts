@@ -104,7 +104,7 @@ describe("sessions get their own E2E port", () => {
     ticket(c, 5, { status: "active", ui: "0" });
     const r = sh(
       c,
-      `run_claude(){ echo "port=$E2E_PORT"; }\nrun_claude_ui 5 implement /tmp sid m 10 Read p`,
+      `run_agent(){ echo "port=$E2E_PORT"; }\nrun_agent_ui 5 implement /tmp sid m 10 Read p`,
     );
     const port = Number(/port=(\d+)/.exec(r.out)?.[1]);
     expect(port).toBeGreaterThanOrEqual(3400);

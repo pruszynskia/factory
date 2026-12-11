@@ -13,7 +13,7 @@ stage_implement(){
     fi
     local model="$MODEL_IMPL" effort="${FACTORY_EFFORT:-}"
     [ -n "$resume" ] && { model="$MODEL_FIX"; effort="$EFFORT_FIX"; }
-    FACTORY_EFFORT="$effort" FACTORY_STOP_CHECKS=1 run_claude_ui "$n" implement "$wt" "$sid" "$model" "$IMPL_TIMEOUT" "$ALLOW_IMPL" "$prompt" "$resume"; rc=$?
+    FACTORY_EFFORT="$effort" FACTORY_STOP_CHECKS=1 AGENT_ROLE=implement run_agent_ui "$n" implement "$wt" "$sid" "$model" "$IMPL_TIMEOUT" "$ALLOW_IMPL" "$prompt" "$resume"; rc=$?
     record_run "$n" implement
     if limit_hit "$LAST_OUT"; then pause_for_limit "$n" implement; return 20; fi
     if [ -s "$wt/.factory-blocked.md" ]; then
@@ -41,7 +41,7 @@ run_fixer(){
   # where this fix starts, taken after the rebase so the re-review diff holds the fix and nothing from main. Kept across the
   # fix sessions of one review round (a checks fix after a review fix belongs to the same diff); stage_review clears it at each verdict.
   [ -n "$(tget "$n" fix_base)" ] || tset "$n" fix_base "$(git -C "$(wt_of "$n")" rev-parse HEAD 2>/dev/null)"
-  FACTORY_EFFORT="$EFFORT_FIX" FACTORY_STOP_CHECKS=1 run_claude_ui "$n" implement "$(wt_of "$n")" "$sid" "$MODEL_FIX" "$IMPL_TIMEOUT" "$ALLOW_IMPL" "$prompt"; rc=$?
+  FACTORY_EFFORT="$EFFORT_FIX" FACTORY_STOP_CHECKS=1 AGENT_ROLE=fix run_agent_ui "$n" implement "$(wt_of "$n")" "$sid" "$MODEL_FIX" "$IMPL_TIMEOUT" "$ALLOW_IMPL" "$prompt"; rc=$?
   record_run "$n" fix
   if limit_hit "$LAST_OUT"; then pause_for_limit "$n" fix; return 20; fi
   [ $rc -eq 0 ] || { tset "$n" reason "fixer failed (rc=$rc)"; return 51; }

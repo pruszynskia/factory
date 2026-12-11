@@ -13,12 +13,16 @@ Turns GitHub issues into reviewed, tested, merged pull requests, with any coding
 4. **Review.** A second, independent agent session reviews the diff against the ACs. Blocking findings go back to a fixer.
 5. **Merge.** Green CI merges low-risk PRs; risky paths wait for a human. If main breaks after a merge, the factory reverts it.
 
+Each role runs on the coding agent you choose: for example Claude Code implements and GitHub Copilot reviews.
+
 ## Layout
 
 | Path | What it is |
 |---|---|
 | `engine/` | The factory itself (bash and a little Python), the same for every project |
 | `examples/nextjs-supabase/` | A complete project profile: the example the tests run against |
+| `engine/agents/` | One adapter per coding agent: Claude Code, GitHub Copilot CLI, OpenCode |
+| `docs/agents.md` | Choosing an agent per role, and what the runner gives every agent |
 | `docs/project-profile.md` | The contract between the engine and a project |
 | `tests/` | Vitest tests that drive the engine with fake `gh`, agents and tools |
 

@@ -44,14 +44,14 @@ const stubs = (c: Ctx) => `D="${c.dir}"
 prep_ticket(){ [ -f "$D/rebase" ] && git -C "$(wt_of "$1")" commit -q --allow-empty -m rebased; return 0; }
 stage_checks(){ echo checks >>"$D/log"; return 0; }
 limit_hit(){ return 1; }
-run_claude(){
+run_agent(){
   local k; k=$(( $(cat "$D/k" 2>/dev/null || echo 0) + 1 )); echo "$k" >"$D/k"
   printf '%s' "$6" >"$D/prompt-$k"; echo "session sid=$2 model=$3 resume=\${7:-}" >>"$D/log"
   LAST_OUT=/dev/null
   [ -f "$D/v$k.json" ] && cp "$D/v$k.json" "$1/.review.json"
   return 0
 }
-run_claude_ui(){
+run_agent_ui(){
   if [ "$2" = implement ]; then
     local f; f=$(( $(cat "$D/f" 2>/dev/null || echo 0) + 1 )); echo "$f" >"$D/f"
     printf '%s' "$8" >"$D/fix-$f"; echo "fix reply-there=$([ -f "$3/.review-reply.md" ] && echo yes || echo no)" >>"$D/log"
@@ -60,7 +60,7 @@ run_claude_ui(){
     [ -f "$D/reply-$f" ] && cp "$D/reply-$f" "$3/.review-reply.md"
     LAST_OUT=/dev/null; return 0
   fi
-  echo "browser" >>"$D/log"; run_claude "$3" "$4" "$5" "$6" "$7" "$8"
+  echo "browser" >>"$D/log"; run_agent "$3" "$4" "$5" "$6" "$7" "$8"
 }
 `;
 

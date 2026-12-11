@@ -135,7 +135,7 @@ describe("out_untagged", () => {
 describe("refine_one", () => {
   const stub = (c: Ctx, brief: string) => `
 newid(){ echo sid; }
-run_claude(){ mkdir -p "$STATE/briefs"; printf '%s' '${brief.replaceAll("'", "'\\''")}' >"$STATE/briefs/7.md"; LAST_OUT="$STATE/o.json"; echo '{"result":"RESULT: READY"}' >"$LAST_OUT"; }
+run_agent(){ mkdir -p "$STATE/briefs"; printf '%s' '${brief.replaceAll("'", "'\\''")}' >"$STATE/briefs/7.md"; LAST_OUT="$STATE/o.json"; echo '{"result":"RESULT: READY"}' >"$LAST_OUT"; }
 record_run(){ :; }; limit_hit(){ return 1; }
 refine_one 7
 cat "$STATE/briefs/7.md"`;
@@ -187,7 +187,7 @@ describe("audit", () => {
     const r = sh(
       c,
       `main_sha(){ echo abc; }; quota_gate(){ return 0; }; record_run(){ :; }; limit_hit(){ return 1; }
-run_claude(){ printf '%s' '${json}' >"$STATE/audit.json"; LAST_OUT="$STATE/o.json"; echo '{}' >"$LAST_OUT"; }
+run_agent(){ printf '%s' '${json}' >"$STATE/audit.json"; LAST_OUT="$STATE/o.json"; echo '{}' >"$LAST_OUT"; }
 run_audit; echo "rc=$?"`,
     );
     expect(r.out).toContain("rc=0");
