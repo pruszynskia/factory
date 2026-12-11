@@ -113,3 +113,16 @@ describe("stack detection", () => {
     expect(r).toContain("'nosuchtool'");
   });
 });
+
+describe("pack option", () => {
+  it("--pack skills installs the skills and the engine but none of the docs", () => {
+    const dir = repo();
+    run(dir, "init", "--yes", "--pack", "skills", "--test", "true");
+    expect(existsSync(join(dir, ".agents/skills/implement/SKILL.md"))).toBe(true);
+    expect(existsSync(join(dir, ".claude/skills/implement"))).toBe(true);
+    expect(existsSync(join(dir, "AGENTS.md"))).toBe(false);
+    expect(existsSync(join(dir, "docs/CODING_STANDARDS.md"))).toBe(false);
+    expect(existsSync(join(dir, ".factory/engine/factory.sh"))).toBe(true);
+    expect(run(dir, "update")).toContain("0 added");
+  });
+});

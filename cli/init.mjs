@@ -58,6 +58,7 @@ export async function init(opts) {
       a.test = await q.text("Test command", stack.test, "test");
     }
     a.chat = await q.pick("Chat to reach the factory from your phone", [["none", "none for now"], ["slack", "Slack"], ["telegram", "Telegram"]], "none", "chat");
+    a.pack = await q.pick("Docs and skills pack", [["all", "AGENTS.md, docs and skills"], ["skills", "skills only (keep your own docs)"], ["none", "none"]], "all", "pack");
     a.docsOnly = !(await q.yes("Install the factory too (no = docs and skills only)?", true, "factory"));
   } finally {
     q.close();
@@ -79,7 +80,7 @@ export function install(root, a) {
     res.kept.push(...env.kept);
     gitignore(root);
   }
-  if (a.skillAgents.includes("claude")) res.written.push(...linkSkills(root));
+  if (a.skillAgents.includes("claude") && a.pack !== "none") res.written.push(...linkSkills(root));
   saveManifest(root, managed, a);
   report(a, res);
   return res;
