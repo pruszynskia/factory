@@ -12,6 +12,14 @@ keychain (macOS Keychain, or `secret-tool` on Linux) as `<PROJECT_NAME>-slack-bo
 a test message. Then set `FACTORY_CHAT=slack` in `.factory/config/factory.env` and run
 `npx @pruszynskia/factory service install`: it adds the chat bot next to the 15-minute tick.
 
+## More than one project
+
+Give each project its own Slack app, in the same workspace: Slack hands each message to only one bot connected
+to an app, so a shared app could answer from the wrong project. `factory chat slack` names the app after the
+project, `recruiter-os` becomes **Recruiter OS Factory** with the handle `@recruiter-os-factory`, and suggests a
+channel of the same name. Set `FACTORY_CHAT_NAME` in `.factory/config/factory.env` for another name. Each
+project keeps its own tokens (`<PROJECT_NAME>-slack-...` in the keychain). A free Slack plan allows 10 apps.
+
 In CI or a container, env vars win over the keychain: `FACTORY_SLACK_BOT_TOKEN`, `FACTORY_SLACK_APP_TOKEN`,
 `FACTORY_SLACK_CHANNEL`, `FACTORY_SLACK_USER`, `FACTORY_TELEGRAM_TOKEN`, `FACTORY_TELEGRAM_CHAT`.
 
