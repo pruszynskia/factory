@@ -1,6 +1,6 @@
 # Agents
 
-Every role the factory runs (refine, implement, fix, review, rereview, pr, audit, rescue) starts its session through one
+Every role the factory runs (refine, implement, fix, review, rereview, pr, audit, rescue, chat) starts its session through one
 runner, `run_agent` in `engine/modules/agent.sh`. The runner picks the agent for the role and hands the run to that
 agent's adapter in `engine/agents/`.
 

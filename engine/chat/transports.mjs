@@ -19,10 +19,11 @@ export function telegram() {
   const api = (m, p) => post(`${process.env.FACTORY_TELEGRAM_API ?? "https://api.telegram.org"}/bot${token}/${m}`, p);
   return {
     name: "telegram",
-    async send(text, buttons) {
+    async send(text, buttons, thread) {
       const p = { chat_id: chat, text: text.slice(0, 3900) || "(no output)" };
       if (buttons?.length) p.reply_markup = { inline_keyboard: [buttons.map(([t, d]) => ({ text: t, callback_data: d }))] };
-      await api("sendMessage", p);
+      if (thread) p.reply_parameters = { message_id: Number(thread), allow_sending_without_reply: true };
+      return String((await api("sendMessage", p)).result?.message_id ?? "");
     },
     async listen(on) {
       let offset = 0;
@@ -36,10 +37,11 @@ export function telegram() {
         for (const u of updates) {
           offset = u.update_id + 1;
           if (u.message && String(u.message.chat.id) === chat && u.message.text)
-            await on({ text: u.message.text, replied: u.message.reply_to_message?.text });
+            // a conversation is a reply chain: a reply continues the message it answers, a new message starts one
+            await on({ text: u.message.text, replied: u.message.reply_to_message?.text, id: String(u.message.message_id), replyTo: String(u.message.message_id), thread: String(u.message.reply_to_message?.message_id ?? u.message.message_id) });
           if (u.callback_query) {
             await api("answerCallbackQuery", { callback_query_id: u.callback_query.id }).catch(() => {});
-            if (String(u.callback_query.from.id) === chat) await on({ button: u.callback_query.data });
+            if (String(u.callback_query.from.id) === chat) await on({ button: u.callback_query.data, thread: String(u.callback_query.message?.message_id ?? "") });
           }
         }
       }
@@ -62,9 +64,10 @@ export function slack() {
   ];
   return {
     name: "slack",
-    async send(text, buttons) {
+    async send(text, buttons, thread) {
       const t = text.slice(0, 3900) || "(no output)";
-      await api("chat.postMessage", { channel, text: t, ...(buttons?.length ? { blocks: blocks(t, buttons) } : {}) });
+      const r = await api("chat.postMessage", { channel, text: t, ...(buttons?.length ? { blocks: blocks(t, buttons) } : {}), ...(thread ? { thread_ts: thread } : {}) });
+      return String(r.ts ?? "");
     },
     async listen(on) {
       for (;;) {
@@ -80,9 +83,10 @@ export function slack() {
                 const r = await api("conversations.replies", { channel, ts: e.thread_ts, limit: 1 }).catch(() => null);
                 replied = r?.messages?.[0]?.text;
               }
-              await on({ text: e.text, replied });
+              // a conversation is a Slack thread: its first message's ts
+              await on({ text: e.text, replied, id: e.ts, thread: e.thread_ts ?? e.ts });
             } else if (env.type === "interactive" && p.type === "block_actions" && p.user?.id === user) {
-              for (const a of p.actions ?? []) await on({ button: a.value });
+              for (const a of p.actions ?? []) await on({ button: a.value, thread: p.message?.thread_ts ?? p.message?.ts });
             }
           });
         } catch {

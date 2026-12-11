@@ -170,6 +170,8 @@ Run each one as `npx @pruszynskia/factory <command>` (or `pnpm dlx` / `yarn dlx`
 | `unstack N` | Puts a stuck ticket back in the queue, with your hint as a comment (text on stdin) |
 | `revert N` | Reverts the merged PR of issue N and reopens it |
 | `prep N` | Dry run of a ticket's setup (worktree, install, environment) without an agent session |
+| `ask --thread KEY --file F` | Runs the chat agent on your message (the chat bot calls this; see below) |
+| `mergepr N` | Squash-merges PR N, only when every check on it is green |
 
 ### From Slack or Telegram
 
@@ -185,6 +187,15 @@ The chat bot answers you only, in your project's channel. Send a word, tap a but
 | Approve / Needs changes buttons on a brief | Approves it, or asks you what to change |
 | Accept all proposals / Answer myself buttons on questions | Accepts the Refiner's proposals, or waits for your reply |
 | A reply to a brief, a questions message or a stuck alert | Sends your text as changes, answers or a hint |
+| `merge 12` or the Merge PR button | Merges PR 12 once its checks are green |
+| Anything else | Goes to the project's agent, with read and write access (below) |
+
+**Talk to the agent.** Any other message starts a conversation with the project's agent, for example
+"why is #12 stuck?" or "fix the failing lint on main". It answers in the same thread, and later messages in that
+thread continue the same session. A question just gets an answer. If it changes code, it works on its own
+`chat/<time>` branch, runs the gates and opens a PR with a Merge button; nothing is merged until you tap it. Name a
+stuck ticket (`fix #12 ...`) and it works on that ticket's branch, then you send `unstack 12` to let the factory carry
+on. See [docs/chat.md](docs/chat.md#talk-to-the-agent).
 
 ## A typical run
 
@@ -200,7 +211,7 @@ The chat bot answers you only, in your project's channel. Send a word, tap a but
 10. **Check main.** After the merge, the gates run on main. If main is red, the factory reverts the merge, reopens the issue and files a bug; the digest tells you. If main is still red after the revert, it pauses and alerts you at once.
 11. **Next ticket.** The run goes on until the queue is empty or the daily cap is hit. In the evening the digest lists what merged, what is stuck and what waits for you.
 
-If a ticket keeps failing, the Rescuer makes one deeper attempt. If that fails too, the issue gets `agent:stuck` and the reason comes to your chat. Reply with a hint, or send `unstack N`, and it goes back in the queue.
+If a ticket keeps failing, the Rescuer makes one deeper attempt. If that fails too, the issue gets `agent:stuck` and the reason comes to your chat. Reply with a hint, or send `unstack N`, and it goes back in the queue. Or fix it yourself from the chat: "fix #N: ..." puts the agent on that ticket's branch, then `unstack N`.
 
 ## Design decisions
 
