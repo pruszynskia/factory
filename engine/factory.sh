@@ -32,6 +32,9 @@ proj_path
 : "${MODEL_FIX:=opus}" "${EFFORT_FIX:=medium}"   # anything that is a second attempt (fixer, retry, resumed implement) starts on Opus
 : "${AUTO_MERGE:=1}" "${AUTO_MERGE_HIGH:=0}" "${AUTO_ANSWER:=1}" "${CI_RETRIES:=4}" "${CI_RETRY_MIN:=10}" "${DIGEST_HOUR:=20}" "${STUCK_MAX_ATTEMPTS:=3}" "${STUCK_RETRY_HOURS:=20}" "${HEAL_DOCKER_TRIES:=24}" "${AUTO_START_HOUR:=}" "${LOCK_CMD_RE:=factory\.sh}" "${HOLD_DESTRUCTIVE_SQL:=0}" "${UI_PORT:=3300}" "${DESIGN_PORT:=3199}" "${E2E_PORT_BASE:=3400}" "${REFINE_TRIES:=2}"   # 3300+: never the owner's own dev server on 3100
 : "${RESCUE:=1}" "${MODEL_RESCUE:=opus}" "${EFFORT_RESCUE:=high}" "${RESCUE_TIMEOUT:=2700}"   # Rescuer: one Opus session per ticket before it is marked stuck
+: "${PROJECT_STANDARDS_DOC:=docs/CODING_STANDARDS.md}" "${PROJECT_ARCH_DOC:=docs/ARCHITECTURE.md}"   # the docs pack (docs/agents-docs.md)
+: "${PROJECT_GUIDE_DOCS:=AGENTS.md, docs/CODING_STANDARDS.md, docs/ARCHITECTURE.md and docs/REVIEW.md}"
+: "${PROJECT_RULES_WORDS:=the product rules in AGENTS.md}"
 : "${PROJECT_CARRY_LABELS:=}"   # labels a split or blocker issue inherits from its parent (besides no-auto)
 : "${FACTORY_AGENT:=claude}" "${CLAUDE_QUOTA:=auto}" "${MAX_AGENT_MINUTES_DAY:=0}"   # agents: modules/agent.sh; Claude plan pacing: modules/claude-quota.sh
 : "${REVIEW_BUDGET_USD:=5}" "${REVIEW_AGENT_LINES:=800}"

@@ -7,7 +7,7 @@ stage_pr(){
     log "#$n pushed to PR #$(tget "$n" pr)"; return 0
   fi
   rm -f "$body"
-  AGENT_ROLE=pr run_agent "$wt" "$sid" "$MODEL_LIGHT" 600 "$ALLOW_PR" "/pr${NL}Write the pull request body for this branch (vs origin/main, issue #$n) to .pr-body.md using the pr skill template." ; record_run "$n" pr
+  AGENT_ROLE=pr run_agent "$wt" "$sid" "$MODEL_LIGHT" 600 "$ALLOW_PR" "Use the write-pr skill. Write the pull request body for this branch (vs origin/main, issue #$n) to .pr-body.md." ; record_run "$n" pr
   if limit_hit "$LAST_OUT"; then pause_for_limit "$n" pr; return 20; fi
   [ -s "$body" ] || echo "Implements #$n" >"$body"
   { echo; ac_table "$n" "$wt"; echo; echo "Risk: $(tget "$n" risk)${NL}$([ -n "$(tget "$n" risk_files)" ] && echo "High-risk files: $(tget "$n" risk_files)")"; [ -n "$(tget "$n" review_notes)" ] && { echo; echo "## Reviewer notes"; tget "$n" review_notes; }; echo; echo "Closes #$n"; } >>"$body"
