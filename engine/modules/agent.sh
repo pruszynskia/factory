@@ -5,14 +5,14 @@
 # Choosing agents (factory.env):
 #   FACTORY_AGENT=claude          the default agent for every role: claude | copilot | opencode
 #   AGENT_REVIEW=copilot          per role: AGENT_REFINE, AGENT_IMPLEMENT, AGENT_FIX, AGENT_REVIEW, AGENT_REREVIEW,
-#                                 AGENT_PR, AGENT_AUDIT, AGENT_RESCUE, AGENT_CHAT (free text from Slack/Telegram)
+#                                 AGENT_PR, AGENT_AUDIT, AGENT_RESCUE, AGENT_CHAT (free text from Slack/Telegram), AGENT_STANDARDS
 #   COPILOT_MODEL_sonnet=gpt-5    the model an agent uses where the factory asks for "sonnet" (MODEL_* names a Claude
 #   COPILOT_MODEL=gpt-5           model); <AGENT>_MODEL is that agent's model for everything else. Unset: passed as is.
 #
 # An adapter defines agent_<name>_bin, _exec, _limit, _auth and _probe. _exec leaves the normalized JSON in its <out>
 # file: {is_error, result, total_cost_usd, permission_denials} (the shape claude -p prints), so the stages read every
 # agent the same way.
-FACTORY_ROLES="refine implement fix review rereview pr audit rescue chat"
+FACTORY_ROLES="refine implement fix review rereview pr audit rescue chat standards"
 for _a in "$SCRIPTS"/agents/*.sh; do . "$_a"; done; unset _a
 
 # agent_for <role>: the agent that runs the role

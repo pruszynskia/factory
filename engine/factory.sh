@@ -69,6 +69,7 @@ REFINED_N=0; REFINE_LAST=0
 . "$SCRIPTS/modules/cmd-refine.sh"
 . "$SCRIPTS/modules/cmd-status.sh"
 . "$SCRIPTS/modules/digest.sh"
+. "$SCRIPTS/modules/standards.sh"
 . "$SCRIPTS/modules/revert.sh"
 . "$SCRIPTS/modules/release.sh"
 . "$SCRIPTS/modules/cmd-ask.sh"
@@ -86,6 +87,7 @@ case "$cmd" in
   resume) cmd_resume;; canrun) cmd_canrun;; release) cmd_release;;
   stop) touch "$STATE/STOP"; echo "will stop after the current ticket";;
   digest) cmd_digest;;
+  standards) cmd_standards "$@";;
   pick) cmd_pick "${1:-}";;
   chat) exec node "$SCRIPTS/chat/setup.mjs" "$@";;
   chat-serve) exec node "$SCRIPTS/chat/serve.mjs";;

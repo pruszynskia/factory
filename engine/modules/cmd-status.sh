@@ -1,6 +1,7 @@
 # factory module: commands: tick, status, queue, approve and friends. Sourced by factory.sh, never run on its own.
 cmd_tick(){
   digest_due && send_digest
+  standards_tick || true
   if [ -d "$STATE/lock" ] && lock_alive; then return 0; fi
   if [ -f "$STATE/PAUSE" ]; then heal_tick || return 0; fi
   paused_now && return 0

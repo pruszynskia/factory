@@ -1,0 +1,70 @@
+{
+ "version": 1,
+ "sources": [
+  {
+   "id": "clean-code-javascript",
+   "repo": "ryanmcdermott/clean-code-javascript",
+   "branch": "master",
+   "license": "MIT",
+   "use": "ideas, own wording",
+   "digests": [
+    "general.md",
+    "typescript.md"
+   ],
+   "files": [
+    "README.md"
+   ],
+   "pins": {
+    "README.md": "7e223b44455ed52783a024b02045d90a06daa25b75b6ac6b5cd73a52ae2ca7e1"
+   }
+  },
+  {
+   "id": "owasp-cheatsheets",
+   "repo": "OWASP/CheatSheetSeries",
+   "branch": "master",
+   "license": "CC-BY-SA-4.0",
+   "use": "ideas, own wording; digest/security.md credits OWASP",
+   "digests": [
+    "security.md"
+   ],
+   "files": [
+    "cheatsheets/Authorization_Cheat_Sheet.md",
+    "cheatsheets/Input_Validation_Cheat_Sheet.md",
+    "cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.md",
+    "cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.md",
+    "cheatsheets/Secrets_Management_Cheat_Sheet.md",
+    "cheatsheets/Session_Management_Cheat_Sheet.md",
+    "cheatsheets/Password_Storage_Cheat_Sheet.md",
+    "cheatsheets/File_Upload_Cheat_Sheet.md",
+    "cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.md"
+   ],
+   "pins": {
+    "cheatsheets/Authorization_Cheat_Sheet.md": "fb8b6e5c60ed783025beefb5049142fd9da02d01f5c95de18a19d26479737975",
+    "cheatsheets/Input_Validation_Cheat_Sheet.md": "44d7f1ee743afe4403cde74af4d8ca0c3440eeae624425423e96c1ebe57cd146",
+    "cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.md": "6c377eef95804d03ed29c27b8002a1d714ced833dfc651e1ee69ccf4abdadd6b",
+    "cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.md": "674f064ba5d56c28f7cad85c92db56c0fc6902a395c2aa2a790ecf18b9efa6fa",
+    "cheatsheets/Secrets_Management_Cheat_Sheet.md": "201bf1c6e751123d3f256d5bc83e040394e48ba38f85c13a64f5b0c34e07bc1a",
+    "cheatsheets/Session_Management_Cheat_Sheet.md": "1018bc5674515576c302f9576da3e9e65e0cc8c22ead94853bb05b2b642a1831",
+    "cheatsheets/Password_Storage_Cheat_Sheet.md": "5004d1ead2dfa8270df8be7789c9decb39746261639ddf271e24ba1ac68b32a1",
+    "cheatsheets/File_Upload_Cheat_Sheet.md": "04a60259450e210c7a207f3619fcf268d0a8039885481199930a7008d70be1b3",
+    "cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.md": "f30e5c4c62a92ad602c07a79eae291dd055303dcc5f4fd45536111201114b655"
+   }
+  },
+  {
+   "id": "vercel-react-best-practices",
+   "repo": "vercel-labs/agent-skills",
+   "branch": "main",
+   "license": "none found at repo root",
+   "use": "reference only, nothing copied",
+   "digests": [
+    "react.md"
+   ],
+   "files": [
+    "skills/react-best-practices/SKILL.md"
+   ],
+   "pins": {
+    "skills/react-best-practices/SKILL.md": "0d00155e1626c715a89a7d006f46b388df2bbe955cf46f67ca05dce49babeec5"
+   }
+  }
+ ]
+}
