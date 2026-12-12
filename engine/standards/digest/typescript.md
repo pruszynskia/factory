@@ -1,0 +1,11 @@
+# TypeScript and JavaScript
+- `strict` on. No `any`; use `unknown` and narrow, or a real type. No `as X` to silence an error; no `@ts-ignore` / `@ts-nocheck` (a `@ts-expect-error` needs a reason).
+- Derive types from one source (`z.infer`, `typeof x`, generated DB types). Never hand-write a copy that can drift.
+- Model states with a discriminated union (`{status:"ok",data}|{status:"error",error}`), not optional fields that may or may not be set.
+- `const` by default, no `var`. `===` only. Prefer `for...of`, `map`, `filter` over index loops.
+- `async/await` with try/catch at a boundary; never an unawaited promise; `Promise.all` for independent calls.
+- Validate data from outside (request, env, JSON, DB) at the edge; inside, trust the types.
+- Functions take at most ~3 params; more means an options object. Pure functions where possible; no hidden mutation of arguments.
+- Named exports. No circular imports. No barrel file that re-exports the world.
+- No non-null `!` as a shortcut; check the value or fix the type.
+- Errors are `Error` subclasses or typed results with a message that says what failed and with which input.

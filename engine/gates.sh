@@ -55,6 +55,10 @@ for f in $(echo "$changed" | grep -E "$PROJECT_TEST_FILES_RE"); do
     && no "$f switches a test off or focuses one ($PROJECT_TEST_OFF_WORDS): fix the test instead"
 done
 
+say "no slop patterns in added lines"
+# free and deterministic (engine/standards/slop-lint.sh): blanket lint/type switch-offs, swallowed errors, leftover debugger; warnings for console.log, any, bare TODO
+[ "${STANDARDS:-1}" = 0 ] || "$HERE/standards/slop-lint.sh" "$mb" || no "slop pattern in added lines (see the FAIL lines above); set STANDARDS_GATE=warn to only warn"
+
 # the project's own gates: dependencies, schema, static checks, database, tests, e2e
 . "$PROJ/gates.sh"
 

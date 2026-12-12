@@ -73,6 +73,7 @@ review_prompt(){
   [ "$lines" -gt "$REVIEW_AGENT_LINES" ] || p="$p Do not use sub-agents."
   p="$p${NL}$(review_manifest "$n" "$wt")${NL}${NL}$(gate_summary "$n")${NL}${NL}Check: (1) every acceptance criterion AC* is implemented AND a test really proves it (would the test fail if the guarded line broke?), (2) none of the 'bad looks like' items occur, (3) $PROJECT_GUIDE_DOCS, and $PROJECT_RULES_WORDS. Read the diff with git diff origin/main...HEAD and open changed files only as needed."
   [ "$(tget "$n" risk)" != high ] || p="$p${NL}${NL}This ticket is risk:high. Walk this checklist against the diff, line by line. A check that fails is a blocking item of the kind in brackets; a check the diff does not touch needs no comment.$(risk_checklist "$wt")"
+  p="$p${NL}${NL}$(standards_block review "$wt" "$(tget "$n" risk)")"
   printf '%s' "$p${NL}${NL}$REVIEW_FORMAT"
 }
 rereview_prompt(){

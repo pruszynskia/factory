@@ -1,0 +1,12 @@
+# React and Next.js
+- Compute from props and state during render. Do not copy props into state, and do not use `useEffect` to derive a value or to react to a click (do it in the event handler).
+- `useEffect` is only for syncing with the outside (subscriptions, timers, non-React widgets) and always cleans up.
+- Dependency arrays are complete. Never silence `react-hooks/exhaustive-deps`.
+- Keys are stable ids, not the array index, when the list can reorder or change.
+- Keep components small and single-purpose; lift state only as high as needed. Props down, events up.
+- Data fetching: on the server (Server Components, loaders) when you can; start independent requests together, never one after another (waterfall).
+- Add `"use client"` only to the leaf that needs state or browser APIs.
+- Import only what you use; lazy-load heavy, rarely used components. No whole-library imports for one function.
+- `useMemo` / `useCallback` / `memo` only after measuring a real problem.
+- Accessible by default: real `<button>` and `<a>`, labels on inputs, alt text, visible focus, loading and error states shown.
+- Never `dangerouslySetInnerHTML` with unsanitized input.

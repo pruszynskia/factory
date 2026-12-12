@@ -1,0 +1,12 @@
+# Security checklist (own summary of ideas from the OWASP Cheat Sheet Series, CC BY-SA 4.0, owasp.org; load only when the change touches auth, input, data or secrets)
+- Every request is checked for who the caller is and whether they may touch THIS record (authorization on the server, per object), not only that they are logged in.
+- Never trust client input: validate type, size and format on the server. Allow-list, not block-list.
+- Database: parameterized queries only, never string-built SQL. Row-level security stays on; do not bypass it with a service key in client code.
+- Output: escape for the context (HTML, URL, SQL, shell). No `eval`, no shell with user text, no raw HTML from users.
+- Secrets live in environment or a vault, never in code, logs, URLs or error messages. Never expose a service-role or private key to the browser.
+- Sessions and tokens: httpOnly + secure + sameSite cookies; short expiry; state-changing requests protected against CSRF.
+- Passwords: a slow hash (argon2, bcrypt), never a plain or fast hash. Compare secrets in constant time.
+- Uploads: check type and size, store outside the web root with a generated name. Fetching a user-given URL: block internal addresses (SSRF).
+- Errors shown to users are generic; details go to logs. Logs hold no personal data, tokens or passwords.
+- Add a dependency only if needed, from a trusted source, pinned by the lockfile.
+- Rate-limit login, reset and other costly or guessable endpoints.

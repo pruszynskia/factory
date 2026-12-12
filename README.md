@@ -241,10 +241,11 @@ A preset is a folder in `examples/` with `project/` (`project.env`, `hooks.sh`, 
 | `engine/agents/` | One adapter per coding agent: Claude Code, Copilot CLI, OpenCode |
 | `engine/chat/` | Slack and Telegram behind one interface |
 | `bin/`, `cli/` | The `npx` entry: `init`, `update`, `service`; other commands go to the engine |
+| `engine/standards/` | Short good-practice digests per language, the free slop lint, and the pinned upstream sources ([docs/standards.md](docs/standards.md)) |
 | `pack/` | Docs and skills every project gets: `AGENTS.md`, standards, review guide, 10 skills |
 | `examples/` | Stack presets `init` starts from |
 | `.claude-plugin/` | Claude Code plugin and marketplace files for the skills |
-| `docs/` | [install](docs/install.md), [agents](docs/agents.md), [chat](docs/chat.md), [chat setup](docs/chat-setup.md), [docs pack](docs/docs-pack.md), [project profile](docs/project-profile.md) |
+| `docs/` | [install](docs/install.md), [agents](docs/agents.md), [chat](docs/chat.md), [chat setup](docs/chat-setup.md), [code quality standards](docs/standards.md), [docs pack](docs/docs-pack.md), [project profile](docs/project-profile.md) |
 | `tests/` | Vitest tests that drive the engine with fake `gh`, agents and tools |
 
 ## Development
