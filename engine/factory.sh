@@ -11,6 +11,7 @@
 #   factory.sh chat slack|telegram | chat-serve   connect a chat (tokens to the keychain); run the chat bot
 #   factory.sh ask --thread KEY --file F | mergepr N   the chat agent (free text from Slack/Telegram); merge a green PR
 #   factory.sh pick approve|answer|unstack|merge|run|revert   tickets for the chat's pickers (N<TAB>title)
+#   factory.sh plan "idea" | answer ID GATE VALUE | next ID | show ID | list      idea -> roadmap + GitHub issues (asks before creating)
 #   factory.sh prep N                      dry run: rebase, env files, local database for ticket N, no Claude session
 set -uo pipefail
 
@@ -73,6 +74,7 @@ REFINED_N=0; REFINE_LAST=0
 . "$SCRIPTS/modules/revert.sh"
 . "$SCRIPTS/modules/release.sh"
 . "$SCRIPTS/modules/cmd-ask.sh"
+. "$SCRIPTS/modules/cmd-plan.sh"
 
 [ -n "${FACTORY_SOURCE_ONLY:-}" ] && return 0 2>/dev/null   # tests source the functions without running a command
 cmd="${1:-help}"; shift || true
@@ -92,6 +94,7 @@ case "$cmd" in
   chat) exec node "$SCRIPTS/chat/setup.mjs" "$@";;
   chat-serve) exec node "$SCRIPTS/chat/serve.mjs";;
   ask) cmd_ask "$@";;
+  plan) cmd_plan "$@";; plan-agent) cmd_plan_agent "${1:-}" "${2:-}";;
   mergepr) case "${1:-}" in ''|*[!0-9]*) echo "PR number required"; exit 2;; esac; cmd_mergepr "$1";;
   agents) for r in $FACTORY_ROLES; do printf '%-10s %s\n' "$r" "$(agent_for "$r")"; done;;
   approve|changes|answer|unstack|prep|revert) case "${1:-}" in ''|*[!0-9]*) echo "issue number required"; exit 2;; esac; "cmd_$cmd" "$1";;

@@ -174,6 +174,13 @@ Run each one as `npx @pruszynskia/factory <command>` (or `pnpm dlx` / `yarn dlx`
 | `mergepr N` | Squash-merges PR N, only when every check on it is green |
 | `pick KIND` | Lists tickets for the chat's pickers (`approve`, `answer`, `unstack`, `merge`, `run`, `revert`) |
 
+### Plan new work
+
+| Command | What it does |
+|---|---|
+| `plan "idea" [--kind app\|feature\|bug]` | Turns an idea into a roadmap and GitHub issues. Asks its questions (repo, boilerplate, research, business model, pricing) and creates nothing until you approve the plan. See [docs/plan.md](docs/plan.md) |
+| `plan answer ID GATE VALUE` / `next ID` / `show ID` / `list` / `cancel ID` | Answer a question, resume, look at, list or drop a plan |
+
 ### From Slack or Telegram
 
 The chat bot answers you only, in your project's channel. It is built for tapping: send `menu` (on Slack also
@@ -192,6 +199,7 @@ and stop ask before they act. Typing works too:
 | Approve / Needs changes buttons on a brief | Approves it, or asks you what to change |
 | Accept all proposals / Answer myself buttons on questions | Accepts the Refiner's proposals, or waits for your reply |
 | A reply to a brief, a questions message or a stuck alert | Sends your text as changes, answers or a hint |
+| `plan <idea>` or the 🗺 Plan button | Plans a new app, feature or bug fix into issues; every question is a button |
 | `merge 12` or the Merge PR button | Merges PR 12 once its checks are green |
 | Anything else | Goes to the project's agent, with read and write access (below) |
 
@@ -242,7 +250,7 @@ A preset is a folder in `examples/` with `project/` (`project.env`, `hooks.sh`, 
 | `engine/chat/` | Slack and Telegram behind one interface |
 | `bin/`, `cli/` | The `npx` entry: `init`, `update`, `service`; other commands go to the engine |
 | `engine/standards/` | Short good-practice digests per language, the free slop lint, and the pinned upstream sources ([docs/standards.md](docs/standards.md)) |
-| `pack/` | Docs and skills every project gets: `AGENTS.md`, standards, review guide, 10 skills |
+| `pack/` | Docs and skills every project gets: `AGENTS.md`, standards, review guide, 11 skills |
 | `examples/` | Stack presets `init` starts from |
 | `.claude-plugin/` | Claude Code plugin and marketplace files for the skills |
 | `docs/` | [install](docs/install.md), [agents](docs/agents.md), [chat](docs/chat.md), [chat setup](docs/chat-setup.md), [code quality standards](docs/standards.md), [docs pack](docs/docs-pack.md), [project profile](docs/project-profile.md) |

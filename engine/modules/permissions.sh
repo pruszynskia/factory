@@ -5,6 +5,8 @@ ALLOW_IMPL="Read,Edit,Write,Glob,Grep,Skill,Agent,Task,TodoWrite,$PROJECT_ALLOW_
 ALLOW_RESCUE="$ALLOW_IMPL,Bash(gh pr view *),Bash(gh pr checks *),Edit(.rescue.json)"
 # chat: the implementer's tools plus read-only GitHub and git look-ups, so it can answer "which tickets are open?"
 ALLOW_CHAT="$ALLOW_IMPL,Bash(gh issue list*),Bash(gh issue view*),Bash(gh issue status*),Bash(gh pr list*),Bash(gh pr view*),Bash(gh pr checks*),Bash(gh pr diff*),Bash(gh pr status*),Bash(gh run list*),Bash(gh run view*),Bash(gh label list*),Bash(gh repo view*),Bash(git fetch*),Bash(git rev-parse*),Bash(git merge-base*),Bash(git worktree list*)"
+# plan: read the project and the open issues, write only its own plan files (research also gets the web, see cmd-plan.sh)
+ALLOW_PLAN="Read,Glob,Grep,Bash(gh issue list*),Bash(gh issue view*),Bash(gh repo view*),Bash(git log*),Edit(.factory/plans/*)"
 ALLOW_REVIEW="Read,Glob,Grep,Bash(git diff*),Bash(git log*),Bash(git show*),Bash(git merge-base*),Bash(git rev-parse*),Bash(gh issue view *),Edit(.review.json)"
 ALLOW_AUDIT="Read,Glob,Grep,Bash(gh issue view *),Edit(.factory/audit.json)"
 ALLOW_PR="Read,Glob,Grep,Skill,Bash(git diff*),Bash(git log*),Bash(git show*),Edit(.pr-body.md)"

@@ -5,13 +5,14 @@ import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, openSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ENGINE } from "./secrets.mjs";
+import * as plan from "./plan.mjs";
 import { conversation } from "./threads.mjs";
 
 const FACTORY = join(ENGINE, "factory.sh");
 const SIMPLE = new Set(["status", "queue", "report", "limits", "agents", "pause", "resume", "digest"]);
 const NUM = /^\d{1,5}$/;
 export const HELP =
-  "Tap ☰ Menu for everything. You can also type: status, queue, agents, limits, report, run [N], refine, approve N, unstack N, revert N, merge N, digest, pause, resume, stop.\n" +
+  "Tap ☰ Menu for everything. You can also type: status, queue, agents, limits, report, run [N], refine, plan <idea>, approve N, unstack N, revert N, merge N, digest, pause, resume, stop.\n" +
   "Reply to a brief, a questions message or a stuck alert to send changes or an answer.\n" +
   "Anything else goes to the coding agent, with read and write access: ask a question, or ask for a fix (name #N to work on that ticket's branch). Changes come back as a PR for you to merge. Reply in the thread to continue.";
 
@@ -20,7 +21,7 @@ export const MENU = [
   [["📊 Status", "cmd:status"], ["📋 Queue", "cmd:queue"], ["📰 Digest", "cmd:digest"]],
   [["▶️ Run all", "cmd:run"], ["🎯 Run one…", "pick:run"], ["📝 Refine", "cmd:refine"]],
   [["✅ Approve…", "pick:approve"], ["❓ Answer…", "pick:answer"], ["🧯 Stuck…", "pick:unstack"]],
-  [["🔀 Merge PR…", "pick:merge"], ["↩️ Revert…", "pick:revert"]],
+  [["🔀 Merge PR…", "pick:merge"], ["↩️ Revert…", "pick:revert"], ["🗺 Plan…", "plan:start"]],
   [["⏸ Pause", "cmd:pause"], ["⏯ Resume", "cmd:resume"], ["⏹ Stop", "cmd:stop"]],
   [["🤖 Agents", "cmd:agents"], ["⏱ Limits", "cmd:limits"], ["📈 Report", "cmd:report"]],
 ];
@@ -72,6 +73,8 @@ export function handle(msg, f = runner()) {
   if (msg.button) return tap(msg, f, out);
   const text = msg.text.trim();
   if (msg.replied) {
+    const p = plan.replied(msg, f);
+    if (p) return p;
     let m = /(BRIEF READY|QUESTIONS) #(\d+)/.exec(msg.replied);
     if (m && NUM.test(m[2])) return out([m[1] === "BRIEF READY" ? "changes" : "answer", m[2]], text);
     m = /#(\d+) stuck/.exec(msg.replied);
@@ -83,6 +86,7 @@ export function handle(msg, f = runner()) {
   const cmd = parts[0].split("@")[0].toLowerCase();
   const rest = parts.slice(1);
   if (["menu", "start", "keyboard"].includes(cmd) && rest.length === 0) return { text: "What next?", buttons: MENU, ...(cmd === "menu" ? {} : { keyboard: KEYBOARD }) };
+  if (cmd === "plan") return plan.typed(msg, f, rest);
   if (cmd === "help" && rest.length === 0) return { text: HELP, buttons: MENU };
   if (SIMPLE.has(cmd) && rest.length === 0) return out([cmd]);
   if (cmd === "run" && rest.length <= 1 && (!rest[0] || NUM.test(rest[0]))) return run(f, rest[0]);
@@ -97,6 +101,7 @@ export function handle(msg, f = runner()) {
 
 function tap(msg, f, out) {
   const [action, a = "", b = ""] = msg.button.split(":");
+  if (action === "plan") return plan.tap(msg.button.split(":"), f);
   if (action === "menu") return { text: "What next?", buttons: MENU };
   if (action === "cmd") {
     if (SIMPLE.has(a)) return out([a]);
