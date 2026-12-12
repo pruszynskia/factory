@@ -24,6 +24,7 @@ Both must pass before you say a task is done.
 |---|---|
 | turn an issue into a brief with numbered acceptance criteria | `write-brief` |
 | split an issue that is too big for one session | `split-ticket` |
+| turn an idea, a feature or a bug into a roadmap and GitHub issues | `plan` |
 | build a ticket, test first, with AC-named tests | `implement` |
 | check a change against the architecture before or after building | `architecture-check` |
 | review a branch and write a verdict | `review` |

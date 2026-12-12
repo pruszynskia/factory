@@ -22,6 +22,7 @@ project). Run the command, then answer in plain words from its output.
 | to pause, resume or stop | `factory pause`, `factory resume`, `factory stop` |
 | which agent runs each role | `factory agents` |
 | a health check | `factory doctor` |
+| an idea, a feature or a bug broken into issues | the `plan` skill: `factory plan "idea"` |
 
 ## A new ticket
 To turn an idea into a ticket, write a one-line issue with `gh issue create --title "..." --label needs-triage

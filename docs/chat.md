@@ -24,6 +24,10 @@ project keeps its own tokens (`<PROJECT_NAME>-slack-...` in the keychain). A fre
 In CI or a container, env vars win over the keychain: `FACTORY_SLACK_BOT_TOKEN`, `FACTORY_SLACK_APP_TOKEN`,
 `FACTORY_SLACK_CHANNEL`, `FACTORY_SLACK_USER`, `FACTORY_TELEGRAM_TOKEN`, `FACTORY_TELEGRAM_CHAT`.
 
+## Planning
+
+Tap 🗺 Plan (or send `plan`), pick New app, Feature or Bug fix, then reply to the prompt with the idea, typed or dictated. The questions come back as buttons and nothing is created until you tap the approve button on the plan. Full flow: [plan.md](plan.md).
+
 ## Buttons
 
 The chat is click first. Typing or dictating is only needed for your own words: changes to a brief, answers to

@@ -5,14 +5,14 @@
 # Choosing agents (factory.env):
 #   FACTORY_AGENT=claude          the default agent for every role: claude | copilot | opencode
 #   AGENT_REVIEW=copilot          per role: AGENT_REFINE, AGENT_IMPLEMENT, AGENT_FIX, AGENT_REVIEW, AGENT_REREVIEW,
-#                                 AGENT_PR, AGENT_AUDIT, AGENT_RESCUE, AGENT_CHAT (free text from Slack/Telegram), AGENT_STANDARDS
+#                                 AGENT_PR, AGENT_AUDIT, AGENT_RESCUE, AGENT_CHAT (free text from Slack/Telegram), AGENT_STANDARDS, AGENT_PLAN
 #   COPILOT_MODEL_sonnet=gpt-5    the model an agent uses where the factory asks for "sonnet" (MODEL_* names a Claude
 #   COPILOT_MODEL=gpt-5           model); <AGENT>_MODEL is that agent's model for everything else. Unset: passed as is.
 #
 # An adapter defines agent_<name>_bin, _exec, _limit, _auth and _probe. _exec leaves the normalized JSON in its <out>
 # file: {is_error, result, total_cost_usd, permission_denials} (the shape claude -p prints), so the stages read every
 # agent the same way.
-FACTORY_ROLES="refine implement fix review rereview pr audit rescue chat standards"
+FACTORY_ROLES="refine implement fix review rereview pr audit rescue chat standards plan"
 for _a in "$SCRIPTS"/agents/*.sh; do . "$_a"; done; unset _a
 
 # agent_for <role>: the agent that runs the role
@@ -40,7 +40,7 @@ agent_session_put(){ [ -n "$2" ] || return 0; mkdir -p "$STATE/sessions"; printf
 # run_agent <dir> <session-id> <model> <timeout-s> <allowed> <prompt> [resume]; the role comes from AGENT_ROLE (default implement).
 # Sets LAST_OUT (normalized JSON), LAST_AGENT and LAST_SECS. Returns the agent's exit code (142 = timed out).
 run_agent(){
-  local dir="$1" sid="$2" model="$3" tmo="$4" allowed="$5" prompt="$6" resume="${7:-}" role="${AGENT_ROLE:-implement}" agent out deny="$DENY" t0 rc
+  local dir="$1" sid="$2" model="$3" tmo="$4" allowed="$5" prompt="$6" resume="${7:-}" role="${AGENT_ROLE:-implement}" agent out deny="${RUN_DENY:-$DENY}" t0 rc
   agent="$(agent_for "$role")"
   agent_known "$agent" || { log "unknown agent '$agent' for role $role (FACTORY_AGENT / AGENT_*)"; LAST_AGENT="$agent"; LAST_OUT=/dev/null; LAST_SECS=0; return 2; }
   [ -n "${MCP_CFG:-}" ] && deny="$DENY_UI"
