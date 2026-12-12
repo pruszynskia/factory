@@ -179,3 +179,24 @@ standards_refresh "$(standards_check)"; echo "AGAIN:$(standards_check)"`,
     expect(r.out.match(/changed upstream/g)).toHaveLength(1);
   });
 });
+
+describe("Claude Code rules from the digests", () => {
+  it("writes one rule file per digest, each limited to matching paths", () => {
+    const c = setup();
+    const r = sh(c, `standards_rules "${c.dir}/rules"`);
+    expect(r.out).toContain("wrote 5 rule files");
+    const react = readFileSync(join(c.dir, "rules", "code-quality-react.md"), "utf8");
+    expect(react).toMatch(/^---\npaths:\n  - "\*\*\/\*\.\{tsx,jsx\}"\n---\n/);
+    expect(react).toContain("# React and Next.js");
+    const sec = readFileSync(join(c.dir, "rules", "code-quality-security.md"), "utf8");
+    expect(sec).toContain('"supabase/**"');
+  });
+  it("a refreshed local digest wins over the engine's", () => {
+    const c = setup();
+    const local = join(c.root, ".factory", "standards", "digest");
+    mkdirSync(local, { recursive: true });
+    writeFileSync(join(local, "python.md"), "# Python\n- refreshed rule\n");
+    sh(c, `standards_rules "${c.dir}/rules"`);
+    expect(readFileSync(join(c.dir, "rules", "code-quality-python.md"), "utf8")).toContain("refreshed rule");
+  });
+});
