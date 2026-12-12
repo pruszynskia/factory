@@ -32,3 +32,9 @@ The tick checks the sources every `STANDARDS_CHECK_DAYS` days (default 7). If a 
 ## Settings (`factory.env`)
 
 `STANDARDS=0` turns all of it off. `STANDARDS_GATE=warn|off` softens or removes the lint gate. `STANDARDS_LANGS="general typescript"` forces the digests instead of detecting them. `STANDARDS_SEC_RE` is the pattern that pulls the security digest into a review. `AGENT_STANDARDS` and `MODEL_LIGHT` pick the agent and model for refreshes.
+
+## Outside the factory: plain Claude Code sessions
+
+`factory.sh standards rules` writes the current digests as Claude Code rules in `.claude/rules/code-quality-*.md`. Each file starts with a `paths:` list (see `engine/standards/rules-paths.json`), so a session loads a rule only when it touches a matching file: React rules for `.tsx`, security rules for auth, api, webhook and database paths. Commit the files; nothing else is needed.
+
+`engine/standards/upstream-check.sh` is the same free hash check as a standalone script (bash, curl, jq). A scheduled CI job can run it and open an issue when a source changed. Refreshing then means: re-digest, run `standards rules`, commit.

@@ -1,0 +1,7 @@
+{
+  "general": ["**/*.{ts,tsx,js,jsx,mjs,py}"],
+  "typescript": ["**/*.{ts,tsx,js,jsx,mjs}"],
+  "react": ["**/*.{tsx,jsx}"],
+  "python": ["**/*.py"],
+  "security": ["**/auth/**", "**/api/**", "**/middleware.*", "**/*webhook*", "**/actions/**", "supabase/**", "**/*session*", "**/*upload*"]
+}
