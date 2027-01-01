@@ -94,7 +94,7 @@ describe("the digest content", () => {
 
 describe("one digest a day", () => {
   const tick = (c: Ctx, env: Record<string, string> = {}) =>
-    sh(c, `waiting_on_you(){ :; }; paused_now(){ return 0; }\ncmd_tick`, env);
+    sh(c, `waiting_on_you(){ :; }; paused_now(){ return 0; }\ncmd_tick`, { STANDARDS: "0", ...env });
   it("AC7: the tick sends it once after DIGEST_HOUR, empties the events, and does not send it again that day", () => {
     const c = setup();
     event(c, "merged", "#12 Logo", "12");
