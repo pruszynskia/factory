@@ -24,6 +24,8 @@
 | `review` | review a branch and write `.review.json` |
 | `write-pr` | write a pull request description |
 | `ship` | take a reviewed branch to merged |
+| `regression-test` | add a test that fails without the fix, at the earliest level |
+| `prove-it` | measure before and after, and only accept a gain larger than the noise |
 | `write-adr` | record a structural decision |
 | `factory` | talk to the factory from inside the agent |
 | `factory-setup` | install the factory or change its settings |
