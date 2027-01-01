@@ -155,3 +155,24 @@ describe("high-risk checklist", () => {
     expect(log(c)[1]).toContain("model=opus");
   });
 });
+
+describe("bug-fix tickets", () => {
+  it("AC1: a bug-labelled issue makes the review demand a regression test", () => {
+    const c = setup();
+    reviewTicket(c);
+    writeFileSync(
+      join(c.root, ".factory", "issues", "7.json"),
+      JSON.stringify({ body: "- AC1: x", labels: [{ name: "bug" }] }),
+    );
+    verdict(c, 1, []);
+    run(c);
+    expect(read(c, "prompt-1")).toContain("fails without the fix");
+  });
+  it("AC1: other issues do not get that rule", () => {
+    const c = setup();
+    reviewTicket(c);
+    verdict(c, 1, []);
+    run(c);
+    expect(read(c, "prompt-1")).not.toContain("fails without the fix");
+  });
+});

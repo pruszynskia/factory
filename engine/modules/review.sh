@@ -11,6 +11,13 @@ review_normalize(){
     |{blocking:$ok, notes:((.notes // [])+((.blocking-$ok)|map("(not blocking: no kind, path:line or failing scenario) "+tostring)))}' "$1" >"$1.tmp" && mv "$1.tmp" "$1"
 }
 
+# A bug-fix ticket must come with a regression test that fails without the fix, so the bug cannot quietly return ("shift left").
+is_bug(){ jq -e '[.labels[]?.name]|index("bug")' "$STATE/issues/$1.json" >/dev/null 2>&1; }
+bug_block(){
+  is_bug "$1" || return 0
+  printf '%s' "${NL}${NL}This is a bug fix. Blocking (kind test) unless the diff adds or changes a test that fails without the fix, placed at the earliest level that could have caught the bug (unit before integration before end-to-end). A test that only runs the fixed path and would also pass on the old code does not count. If the same mistake is visibly repeated elsewhere in the changed files, name each place as a note."
+}
+
 # diff stat, commits and the AC lines, so the reviewer does not have to hunt for them
 ac_lines(){ jq -r '.body // ""' "$STATE/issues/$1.json" 2>/dev/null | grep -E '^[[:space:]]*([-*]|[0-9]+[.)]) *\**AC[0-9]+' || echo "(none found: read the issue)"; }
 review_manifest(){
@@ -73,7 +80,7 @@ review_prompt(){
   [ "$lines" -gt "$REVIEW_AGENT_LINES" ] || p="$p Do not use sub-agents."
   p="$p${NL}$(review_manifest "$n" "$wt")${NL}${NL}$(gate_summary "$n")${NL}${NL}Check: (1) every acceptance criterion AC* is implemented AND a test really proves it (would the test fail if the guarded line broke?), (2) none of the 'bad looks like' items occur, (3) $PROJECT_GUIDE_DOCS, and $PROJECT_RULES_WORDS. Read the diff with git diff origin/main...HEAD and open changed files only as needed."
   [ "$(tget "$n" risk)" != high ] || p="$p${NL}${NL}This ticket is risk:high. Walk this checklist against the diff, line by line. A check that fails is a blocking item of the kind in brackets; a check the diff does not touch needs no comment.$(risk_checklist "$wt")"
-  p="$p${NL}${NL}$(standards_block review "$wt" "$(tget "$n" risk)")"
+  p="$p$(bug_block "$n")${NL}${NL}$(standards_block review "$wt" "$(tget "$n" risk)")"
   printf '%s' "$p${NL}${NL}$REVIEW_FORMAT"
 }
 rereview_prompt(){

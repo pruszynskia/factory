@@ -25,6 +25,8 @@ describe("skills pack", () => {
         "factory-setup",
         "implement",
         "plan",
+        "prove-it",
+        "regression-test",
         "review",
         "ship",
         "split-ticket",

@@ -30,6 +30,8 @@ Both must pass before you say a task is done.
 | review a branch and write a verdict | `review` |
 | write a pull request description | `write-pr` |
 | take a reviewed branch to merged | `ship` |
+| fix a bug so it stays fixed | `regression-test` |
+| check a speed or size claim is real | `prove-it` |
 | record a structural decision | `write-adr` |
 | ask the factory what it is doing, run it, approve briefs | `factory` |
 | set up or change the factory for this project | `factory-setup` |
